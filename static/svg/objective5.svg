@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="120px" height="120px" viewBox="0 0 120 120" version="1.1" xmlns="http://www.w3.org/2000/svg">
+  <title>Web-Based Application</title>
+  <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+    <g transform="translate(10.000000, 10.000000)">
+      <!-- Background Circle -->
+      <circle fill="#E8F0FE" cx="50" cy="50" r="50"></circle>
+      
+      <!-- Browser Window -->
+      <rect fill="#FFFFFF" stroke="#1A3C6E" stroke-width="2" x="15" y="15" width="70" height="55" rx="3"></rect>
+      
+      <!-- Browser Top Bar -->
+      <rect fill="#1A3C6E" x="15" y="15" width="70" height="8" rx="3" ry="3"></rect>
+      <circle fill="#FF5F57" cx="20" cy="19" r="2"></circle>
+      <circle fill="#FEBC2E" cx="26" cy="19" r="2"></circle>
+      <circle fill="#28C840" cx="32" cy="19" r="2"></circle>
+      
+      <!-- URL Bar -->
+      <rect fill="#F1F3F4" x="25" y="27" width="50" height="5" rx="2"></rect>
+      
+      <!-- Web Content - Dashboard UI -->
+      <rect fill="#4287F5" opacity="0.2" x="20" y="37" width="20" height="10" rx="1"></rect>
+      <rect fill="#4287F5" opacity="0.2" x="45" y="37" width="35" height="10" rx="1"></rect>
+      <path d="M20,55 L40,55" stroke="#1A3C6E" stroke-width="1.5" stroke-linecap="round"></path>
+      <path d="M20,60" stroke="#1A3C6E" stroke-width="1.5" stroke-linecap="round"></path>
+      
+      <!-- Chart in Browser -->
+      <path d="M55,55 L60,50 L65,52 L70,45 L75,48" stroke="#4287F5" stroke-width="1.5" fill="none"></path>
+      <circle fill="#DC3545" cx="70" cy="45" r="2"></circle>
+      
+      <!-- Connected Devices -->
+      <rect fill="#1A3C6E" x="20" y="75" width="25" height="15" rx="2"></rect>
+      <rect fill="#FFFFFF" x="25" y="78" width="15" height="9" rx="1"></rect>
+      
+      <rect fill="#1A3C6E" x="60" y="75" width="10" height="18" rx="2"></rect>
+      <rect fill="#FFFFFF" x="63" y="78" width="4" height="6" rx="1"></rect>
+      <path d="M65,90 A2,2 0 1,0 65,94 A2,2 0 1,0 65,90 Z" fill="#FFFFFF"></path>
+      
+      <!-- Connection Lines -->
+      <path d="M32,75 L50,55" stroke="#1A3C6E" stroke-width="1" stroke-dasharray="3,2"></path>
+      <path d="M65,75 L60,55" stroke="#1A3C6E" stroke-width="1" stroke-dasharray="3,2"></path>
+    </g>
+  </g>
+</svg>

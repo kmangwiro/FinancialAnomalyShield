@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="120px" height="120px" viewBox="0 0 120 120" version="1.1" xmlns="http://www.w3.org/2000/svg">
+  <title>Machine Learning Models</title>
+  <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+    <g transform="translate(10.000000, 10.000000)">
+      <!-- Background Circle -->
+      <circle fill="#E8F0FE" cx="50" cy="50" r="50"></circle>
+      
+      <!-- Brain Icon -->
+      <path d="M68.75,31.25c-1.736,0-3.356,0.497-4.736,1.344c-1.772-5.295-6.741-9.098-12.639-9.098 c-2.333,0-4.53,0.612-6.461,1.667C43.232,18.639,38.034,14.583,32,14.583C23.042,14.583,16,21.625,16,30.417 c0,3.583,1.244,6.865,3.247,9.514C17.89,41.967,17,44.498,17,47.25c0,5.833,3.775,10.815,9.076,12.764 c-0.086,0.684-0.186,1.367-0.186,2.07c0,9.077,7.38,16.458,16.458,16.458c5.429,0,10.204-2.681,13.19-6.725 c1.328,0.392,2.723,0.642,4.19,0.642c8.29,0,15-6.71,15-15c0-1.467-0.217-2.885-0.614-4.229c4.033-2.941,6.698-7.585,6.698-12.896 C80.812,34.729,75.347,31.25,68.75,31.25z" fill="#4287F5"></path>
+      
+      <!-- Neural Network Lines -->
+      <path d="M30,35 L50,50 L70,35" stroke="#1A3C6E" stroke-width="2" stroke-linecap="round"></path>
+      <path d="M30,65 L50,50 L70,65" stroke="#1A3C6E" stroke-width="2" stroke-linecap="round"></path>
+      
+      <!-- Nodes -->
+      <circle fill="#1A3C6E" cx="30" cy="35" r="5"></circle>
+      <circle fill="#1A3C6E" cx="30" cy="65" r="5"></circle>
+      <circle fill="#1A3C6E" cx="50" cy="50" r="5"></circle>
+      <circle fill="#1A3C6E" cx="70" cy="35" r="5"></circle>
+      <circle fill="#1A3C6E" cx="70" cy="65" r="5"></circle>
+    </g>
+  </g>
+</svg>
