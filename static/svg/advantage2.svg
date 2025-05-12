@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <style>
+    .st0{fill:#1a3c6e}
+    .st1{fill:#4287f5}
+    .st2{fill:#f8f9fa}
+    .st3{fill:#28a745}
+    .st4{fill:#dc3545}
+    .st5{fill:none;stroke:#1a3c6e;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  </style>
+  <circle class="st0" cx="64" cy="64" r="64"/>
+  <path class="st2" d="M30 40h68v48H30z"/>
+  <path class="st5" d="M40 64l10-10 10 8 15-20 13 10 10-15"/>
+  <circle class="st4" cx="65" cy="42" r="6"/>
+  <circle class="st3" cx="90" cy="57" r="4"/>
+  <path class="st1" d="M35 95h58v3H35z"/>
+  <path class="st1" d="M35 85h58v3H35z"/>
+  <path class="st0" d="M40 78c0-1.1.9-2 2-2h44c1.1 0 2 .9 2 2v22c0 1.1-.9 2-2 2H42c-1.1 0-2-.9-2-2V78z"/>
+  <path class="st2" d="M46 83l3 3 7-7"/>
+  <path class="st2" d="M64 82h16v2H64z"/>
+  <path class="st2" d="M64 87h10v2H64z"/>
+</svg>

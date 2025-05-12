@@ -1,0 +1,214 @@
+{% extends 'base.html' %}
+
+{% block additional_head %}
+<style>
+    .dashboard-card {
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .dashboard-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div id="dashboard-page">
+    <!-- Dashboard Header -->
+    <section class="dashboard-header">
+        <div class="container">
+            <h1 class="dashboard-title">Financial Anomaly Dashboard</h1>
+            <p class="dashboard-subtitle">Monitor, analyze, and detect anomalies in financial time series data</p>
+        </div>
+    </section>
+
+    <!-- Main Dashboard Content -->
+    <div class="container">
+        <!-- Key Metrics -->
+        <div class="row mb-4">
+            <div class="col-md-3 mb-4 mb-md-0">
+                <div class="card h-100 animated">
+                    <div class="card-body metric-card">
+                        <i class="fas fa-chart-line metric-icon"></i>
+                        <h3 class="metric-value">8,294</h3>
+                        <p class="metric-label">Market Index</p>
+                        <div class="mt-3">
+                            <canvas id="market-trend-chart" height="50"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3 mb-4 mb-md-0">
+                <div class="card h-100 animated">
+                    <div class="card-body metric-card">
+                        <i class="fas fa-bolt metric-icon"></i>
+                        <h3 class="metric-value">24.8</h3>
+                        <p class="metric-label">Volatility Index</p>
+                        <div class="mt-3">
+                            <canvas id="volatility-chart" height="50"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3 mb-4 mb-md-0">
+                <div class="card h-100 animated">
+                    <div class="card-body metric-card">
+                        <i class="fas fa-exclamation-triangle metric-icon"></i>
+                        <h3 class="metric-value">12</h3>
+                        <p class="metric-label">Anomalies Detected</p>
+                        <div class="mt-3">
+                            <canvas id="anomaly-chart" height="50"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="card h-100 animated">
+                    <div class="card-body metric-card">
+                        <i class="fas fa-brain metric-icon"></i>
+                        <h3 class="metric-value">94%</h3>
+                        <p class="metric-label">Algorithm Confidence</p>
+                        <div class="mt-3">
+                            <canvas id="algorithm-chart" height="50"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Chart -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card animated">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Financial Time Series with Anomalies</h5>
+                        <div class="btn-group">
+                            <button class="btn btn-sm btn-outline-secondary">Daily</button>
+                            <button class="btn btn-sm btn-outline-secondary active">Weekly</button>
+                            <button class="btn btn-sm btn-outline-secondary">Monthly</button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="main-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Action Cards -->
+        <div class="row mb-4">
+            <div class="col-md-4 mb-4 mb-md-0">
+                <div class="card dashboard-card h-100 animated" data-target="{{ url_for('upload') }}">
+                    <div class="card-body text-center p-4">
+                        <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 70px; height: 70px;">
+                            <i class="fas fa-upload text-white fa-2x"></i>
+                        </div>
+                        <h4>Upload Data</h4>
+                        <p class="text-muted">Upload your financial time series data for anomaly detection</p>
+                        <a href="{{ url_for('upload') }}" class="btn btn-outline-primary mt-2">Upload Now</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4 mb-md-0">
+                <div class="card dashboard-card h-100 animated" data-target="#">
+                    <div class="card-body text-center p-4">
+                        <div class="rounded-circle bg-success d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 70px; height: 70px;">
+                            <i class="fas fa-robot text-white fa-2x"></i>
+                        </div>
+                        <h4>Algorithm Selection</h4>
+                        <p class="text-muted">Choose and configure anomaly detection algorithms</p>
+                        <button class="btn btn-outline-success mt-2" disabled>Coming Soon</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card dashboard-card h-100 animated" data-target="#">
+                    <div class="card-body text-center p-4">
+                        <div class="rounded-circle bg-info d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 70px; height: 70px;">
+                            <i class="fas fa-file-export text-white fa-2x"></i>
+                        </div>
+                        <h4>Export Results</h4>
+                        <p class="text-muted">Download detection results in various formats</p>
+                        <button class="btn btn-outline-info mt-2" disabled>Coming Soon</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recent Analyses -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card animated">
+                    <div class="card-header">
+                        <h5 class="mb-0">Recent Analyses</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Dataset</th>
+                                        <th>Algorithm</th>
+                                        <th>Anomalies</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>2023-06-10</td>
+                                        <td>NASDAQ_AAPL_2023.csv</td>
+                                        <td>Isolation Forest</td>
+                                        <td>15</td>
+                                        <td><span class="badge bg-success">Completed</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></button>
+                                            <button class="btn btn-sm btn-outline-secondary"><i class="fas fa-download"></i></button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>2023-06-08</td>
+                                        <td>NYSE_GE_2023.csv</td>
+                                        <td>One-Class SVM</td>
+                                        <td>8</td>
+                                        <td><span class="badge bg-success">Completed</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></button>
+                                            <button class="btn btn-sm btn-outline-secondary"><i class="fas fa-download"></i></button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>2023-06-05</td>
+                                        <td>FOREX_EUR_USD_2023.csv</td>
+                                        <td>Isolation Forest</td>
+                                        <td>12</td>
+                                        <td><span class="badge bg-success">Completed</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></button>
+                                            <button class="btn btn-sm btn-outline-secondary"><i class="fas fa-download"></i></button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block additional_scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

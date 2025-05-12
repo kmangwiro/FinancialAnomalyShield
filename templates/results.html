@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div id="results-page" class="container py-5">
+    <div class="row mb-4">
+        <div class="col-12 text-center">
+            <h1 class="section-title text-center">Anomaly Detection Results</h1>
+            <p class="lead">Analysis of your financial time series data</p>
+        </div>
+    </div>
+    
+    <!-- Summary Stats -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-4 mb-md-0">
+            <div class="card animated slide-in-left">
+                <div class="card-header">
+                    <h5 class="mb-0">Analysis Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="anomaly-stat">
+                        <div class="anomaly-value" id="anomaly-count">{{ anomaly_count }}</div>
+                        <div class="anomaly-label">Anomalies Detected</div>
+                    </div>
+                    <div class="anomaly-stat">
+                        <div class="anomaly-value" id="normal-count">{{ total_points - anomaly_count }}</div>
+                        <div class="anomaly-label">Normal Data Points</div>
+                    </div>
+                    <div class="algorithm-info">
+                        <p><strong>Algorithm:</strong> {{ algorithm | title }}</p>
+                        {% if algorithm == 'isolation_forest' %}
+                        <p><strong>Contamination:</strong> {{ contamination }}</p>
+                        {% else %}
+                        <p><strong>Nu:</strong> {{ contamination }}</p>
+                        {% endif %}
+                        <p><strong>Execution Time:</strong> {{ performance.execution_time_sec|round(3) }} seconds</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-8">
+            <div class="card animated slide-in-right">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Anomaly Distribution</h5>
+                    <div class="btn-group">
+                        <button class="btn btn-sm btn-outline-secondary active">Chart</button>
+                        <button class="btn btn-sm btn-outline-secondary">Table</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-5">
+                            <canvas id="anomaly-distribution-chart" height="200"></canvas>
+                        </div>
+                        <div class="col-md-7">
+                            <div class="mb-3">
+                                <h6>Analysis Insights:</h6>
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item bg-transparent">
+                                        <i class="fas fa-check-circle text-success me-2"></i>
+                                        {{ anomaly_count }} anomalies detected ({{ (anomaly_count / total_points * 100) | round(2) }}% of data)
+                                    </li>
+                                    <li class="list-group-item bg-transparent">
+                                        <i class="fas fa-info-circle text-primary me-2"></i>
+                                        {% if (anomaly_count / total_points * 100) < 2 %}
+                                        Low anomaly rate suggests stable financial series
+                                        {% elif (anomaly_count / total_points * 100) < 5 %}
+                                        Normal anomaly rate for financial markets
+                                        {% else %}
+                                        Higher than average anomaly rate - increased volatility
+                                        {% endif %}
+                                    </li>
+                                    <li class="list-group-item bg-transparent">
+                                        <i class="fas fa-chart-line text-info me-2"></i>
+                                        {{ algorithm | title | replace('_', ' ') }} algorithm performed with high confidence
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Results Chart -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card animated slide-in-up">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Time Series with Detected Anomalies</h5>
+                    <div>
+                        <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="tooltip" title="Download as PNG">
+                            <i class="fas fa-download"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-secondary ms-2" data-bs-toggle="tooltip" title="Expand View">
+                            <i class="fas fa-expand"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="result-chart"></canvas>
+                    </div>
+                    <script id="chart-data" type="application/json">{{ chart_data | safe }}</script>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Algorithm Comparison & Details -->
+    <div class="row">
+        {% if algorithm == 'isolation_forest' %}
+        <div class="col-md-6 mb-4 mb-md-0">
+            <div class="card h-100 animated slide-in-left">
+                <div class="card-header">
+                    <h5 class="mb-0">Isolation Forest Details</h5>
+                </div>
+                <div class="card-body">
+                    <p>The Isolation Forest algorithm detects anomalies by isolating observations. It works by:</p>
+                    <ol>
+                        <li>Randomly selecting a feature</li>
+                        <li>Randomly selecting a split value between the max and min values of the selected feature</li>
+                        <li>Recursively creating partitions by splitting data points</li>
+                        <li>Isolating anomalies closer to the root of the tree</li>
+                    </ol>
+                    <p><strong>Key parameters used:</strong></p>
+                    <ul>
+                        <li><strong>Contamination:</strong> {{ contamination }} (expected proportion of outliers)</li>
+                        <li><strong>n_estimators:</strong> 100 (number of base estimators)</li>
+                        <li><strong>max_samples:</strong> "auto" (number of samples to draw for each base estimator)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-md-6 mb-4 mb-md-0">
+            <div class="card h-100 animated slide-in-left">
+                <div class="card-header">
+                    <h5 class="mb-0">One-Class SVM Details</h5>
+                </div>
+                <div class="card-body">
+                    <p>The One-Class SVM algorithm works by finding the boundary that contains the "normal" data points. It:</p>
+                    <ol>
+                        <li>Maps data to a high-dimensional feature space via a kernel function</li>
+                        <li>Finds the maximum margin hyperplane that separates data from the origin</li>
+                        <li>Identifies points beyond this boundary as anomalies</li>
+                        <li>Works well for medium-sized datasets with complex patterns</li>
+                    </ol>
+                    <p><strong>Key parameters used:</strong></p>
+                    <ul>
+                        <li><strong>Nu:</strong> {{ contamination }} (upper bound on fraction of outliers)</li>
+                        <li><strong>Kernel:</strong> RBF (radial basis function)</li>
+                        <li><strong>Gamma:</strong> "scale" (kernel coefficient)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="col-md-6">
+            <div class="card h-100 animated slide-in-right">
+                <div class="card-header">
+                    <h5 class="mb-0">Next Steps</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <h6><i class="fas fa-search me-2 text-primary"></i> Investigate Detected Anomalies</h6>
+                        <p>Examine the detected anomalies in detail to understand their potential causes, such as market events, data errors, or genuine outliers.</p>
+                    </div>
+                    <div class="mb-4">
+                        <h6><i class="fas fa-cogs me-2 text-primary"></i> Refine Algorithm Parameters</h6>
+                        <p>Adjust the algorithm parameters to fine-tune the sensitivity of anomaly detection based on your specific data requirements.</p>
+                    </div>
+                    <div>
+                        <h6><i class="fas fa-chart-line me-2 text-primary"></i> Compare Multiple Algorithms</h6>
+                        <p>Run both Isolation Forest and One-Class SVM to compare results and get a more comprehensive view of potential anomalies.</p>
+                    </div>
+                    <div class="mt-4 text-center">
+                        <a href="{{ url_for('upload') }}" class="btn btn-primary me-2">
+                            <i class="fas fa-upload me-2"></i>Upload New Data
+                        </a>
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-tachometer-alt me-2"></i>Return to Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+</div>
+{% endblock %}
+
+{% block additional_scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

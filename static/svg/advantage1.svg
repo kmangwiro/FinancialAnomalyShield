@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <style>
+    .st0{fill:#1a3c6e}
+    .st1{fill:#4287f5}
+    .st2{fill:#f8f9fa}
+    .st3{fill:#28a745}
+    .st4{fill:#dc3545}
+  </style>
+  <circle class="st0" cx="64" cy="64" r="64"/>
+  <g>
+    <path class="st2" d="M38 42h52c1.1 0 2 .9 2 2v40c0 1.1-.9 2-2 2H38c-1.1 0-2-.9-2-2V44c0-1.1.9-2 2-2z"/>
+    <path class="st1" d="M44 52h8v26h-8z"/>
+    <path class="st1" d="M56 58h8v20h-8z"/>
+    <path class="st1" d="M68 48h8v30h-8z"/>
+    <path class="st3" d="M80 42h6v6h-6z"/>
+    <path class="st4" d="M56 84l8-8-8-8-8 8z"/>
+    <circle class="st0" cx="92" cy="36" r="12"/>
+    <path class="st2" d="M92 32v8h4v-4h-4"/>
+  </g>
+</svg>

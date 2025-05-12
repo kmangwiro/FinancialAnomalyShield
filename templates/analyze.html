@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col-12 text-center">
+            <h1 class="section-title text-center">Analyze Financial Data</h1>
+            <p class="lead">Configure anomaly detection parameters and run analysis</p>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card animated slide-in-up">
+                <div class="card-header">
+                    <h5 class="mb-0">Detection Parameters</h5>
+                </div>
+                <div class="card-body">
+                    <form action="{{ url_for('analyze', file_id=file_id) }}" method="post">
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Select Algorithm</label>
+                            <div class="row">
+                                <div class="col-md-6 mb-3 mb-md-0">
+                                    <div class="card h-100">
+                                        <div class="card-body">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="algorithm" id="isolationForest" value="isolation_forest" checked>
+                                                <label class="form-check-label fw-bold" for="isolationForest">
+                                                    Isolation Forest
+                                                </label>
+                                            </div>
+                                            <p class="text-muted mt-2 small">Best for large datasets with clear outliers. Computationally efficient and works well with high-dimensional data.</p>
+                                            <div class="text-center mt-3">
+                                                <i class="fas fa-tree fa-2x text-primary"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card h-100">
+                                        <div class="card-body">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="algorithm" id="oneClassSVM" value="one_class_svm">
+                                                <label class="form-check-label fw-bold" for="oneClassSVM">
+                                                    One-Class SVM
+                                                </label>
+                                            </div>
+                                            <p class="text-muted mt-2 small">Effective for medium-sized datasets with complex patterns and subtle anomalies.</p>
+                                            <div class="text-center mt-3">
+                                                <i class="fas fa-brain fa-2x text-primary"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="contamination" class="form-label fw-bold">Contamination Rate / Nu Parameter</label>
+                            <div class="d-flex align-items-center">
+                                <input type="range" class="form-range flex-grow-1 me-2" id="contamination" name="contamination" min="0.01" max="0.2" step="0.01" value="0.05">
+                                <span id="contaminationValue" class="badge bg-primary">5%</span>
+                            </div>
+                            <div class="form-text">
+                                Expected proportion of anomalies in the dataset. For financial data, values between 1-5% are typical.
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6><i class="fas fa-info-circle text-primary me-2"></i>Algorithm Sensitivity</h6>
+                                    <p class="mb-0 small">Higher contamination values will detect more anomalies but may include normal fluctuations. Lower values will be more selective but might miss subtle anomalies.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search me-2"></i>Detect Anomalies
+                            </button>
+                            <a href="{{ url_for('upload') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Back to Upload
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-5">
+        <div class="col-lg-10 mx-auto">
+            <div class="card animated slide-in-up">
+                <div class="card-header">
+                    <h5 class="mb-0">Algorithm Comparison</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-4 mb-md-0">
+                            <h6 class="text-center mb-3 fw-bold">Isolation Forest</h6>
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Speed
+                                    <span>
+                                        <i class="fas fa-bolt text-warning"></i>
+                                        <i class="fas fa-bolt text-warning"></i>
+                                        <i class="fas fa-bolt text-warning"></i>
+                                        <i class="fas fa-bolt text-warning"></i>
+                                        <i class="fas fa-bolt text-warning"></i>
+                                    </span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Large Dataset Performance
+                                    <span>
+                                        <i class="fas fa-star text-warning"></i>
+                                        <i class="fas fa-star text-warning"></i>
+                                        <i class="fas fa-star text-warning"></i>
+                                        <i class="fas fa-star text-warning"></i>
+                                        <i class="fas fa-star text-warning"></i>
+                                    </span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Handles Noise
+                                    <span>
+                                        <i class="fas fa-star text-warning"></i>
+                                        <i class="fas fa-star text-warning"></i>
+                                        <i class="fas fa-star text-warning"></i>
+                                        <i class="fas fa-star text-warning"></i>
+                                        <i class="far fa-star text-warning"></i>
+                                    </span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Parameter Sensitivity
+                                    <span>
+                                        <i class="fas fa-star text-warning"></i>
+                                        <i class="fas fa-star text-warning"></i>
+                                        <i class="far fa-star text-warning"></i>
+                                        <i class="far fa-star text-warning"></i>
+                                        <i class="far fa-star text-warning"></i>
+                                    </span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-center mb-3 fw-bold">One-Class SVM</h6>
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Speed
+                                    <span>
+                                        <i class="fas fa-bolt text-warning"></i>
+                                        <i class="fas fa-bolt text-warning"></i>
+                                        <i class="fas fa-bolt text-warning"></i>
+                                        <i class="far fa-bolt text-warning"></i>
+                                        <i class="far fa-bolt text-warning"></i>
+                                    </span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Large Dataset Performance
+                                    <span>
+                                        <i class="fas fa-star text-warning"></i>
+                                        <i class="fas fa-star text-warning"></i>
+                                        <i class="fas fa-star text-warning"></i>
+                                        <i class="far fa-star text-warning"></i>
+                                        <i class="far fa-star text-warning"></i>
+                                    </span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Handles Noise
+                                    <span>
+                                        <i class="fas fa-star text-warning"></i>
+                                        <i class="fas fa-star text-warning"></i>
+                                        <i class="fas fa-star text-warning"></i>
+                                        <i class="fas fa-star text-warning"></i>
+                                        <i class="fas fa-star text-warning"></i>
+                                    </span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Parameter Sensitivity
+                                    <span>
+                                        <i class="fas fa-star text-warning"></i>
+                                        <i class="fas fa-star text-warning"></i>
+                                        <i class="fas fa-star text-warning"></i>
+                                        <i class="fas fa-star text-warning"></i>
+                                        <i class="far fa-star text-warning"></i>
+                                    </span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const contaminationSlider = document.getElementById('contamination');
+        const contaminationValue = document.getElementById('contaminationValue');
+        
+        // Update the display value when slider changes
+        contaminationSlider.addEventListener('input', function() {
+            const value = (this.value * 100).toFixed(0);
+            contaminationValue.textContent = value + '%';
+        });
+    });
+</script>
+{% endblock %}

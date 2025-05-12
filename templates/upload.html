@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col-12 text-center">
+            <h1 class="section-title text-center">Upload Financial Data</h1>
+            <p class="lead">Upload your financial time series data for anomaly detection</p>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="upload-container animated slide-in-up">
+                <div class="text-center mb-4">
+                    <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                    <h3>Upload Your Dataset</h3>
+                    <p class="text-muted">Supported formats: CSV, Excel (.xlsx, .xls)</p>
+                </div>
+                
+                <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data">
+                    <div class="file-drop-area mb-4">
+                        <input type="file" name="file" class="file-input" style="display: none;" accept=".csv, .xlsx, .xls">
+                        <div class="text-center">
+                            <i class="fas fa-file-upload fa-2x mb-3 text-muted"></i>
+                            <h5>Drag & Drop Files Here</h5>
+                            <p class="file-info text-muted">or click to browse</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h5>Data Requirements:</h5>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item bg-transparent"><i class="fas fa-check text-success me-2"></i> Time series data with date/time column</li>
+                            <li class="list-group-item bg-transparent"><i class="fas fa-check text-success me-2"></i> At least one numeric column for analysis</li>
+                            <li class="list-group-item bg-transparent"><i class="fas fa-check text-success me-2"></i> Clean data without significant gaps</li>
+                            <li class="list-group-item bg-transparent"><i class="fas fa-check text-success me-2"></i> Recommended: 100+ data points for better results</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="datasetType" id="stockPrices" value="stock" checked>
+                                <label class="form-check-label" for="stockPrices">
+                                    Stock Prices
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="datasetType" id="forexRates" value="forex">
+                                <label class="form-check-label" for="forexRates">
+                                    Forex Rates
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="datasetType" id="cryptoPrices" value="crypto">
+                                <label class="form-check-label" for="cryptoPrices">
+                                    Cryptocurrency Prices
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="datasetType" id="otherFinancial" value="other">
+                                <label class="form-check-label" for="otherFinancial">
+                                    Other Financial Data
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary upload-btn">
+                        <i class="fas fa-upload me-2"></i>Upload & Process
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-5">
+        <div class="col-md-6 animated slide-in-left">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">Sample Dataset Format</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Open</th>
+                                    <th>High</th>
+                                    <th>Low</th>
+                                    <th>Close</th>
+                                    <th>Volume</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>2023-01-01</td>
+                                    <td>150.25</td>
+                                    <td>153.10</td>
+                                    <td>149.80</td>
+                                    <td>152.35</td>
+                                    <td>5420300</td>
+                                </tr>
+                                <tr>
+                                    <td>2023-01-02</td>
+                                    <td>152.40</td>
+                                    <td>155.20</td>
+                                    <td>151.75</td>
+                                    <td>154.90</td>
+                                    <td>6215700</td>
+                                </tr>
+                                <tr>
+                                    <td>2023-01-03</td>
+                                    <td>155.00</td>
+                                    <td>156.85</td>
+                                    <td>154.20</td>
+                                    <td>156.10</td>
+                                    <td>5890200</td>
+                                </tr>
+                                <tr>
+                                    <td>...</td>
+                                    <td>...</td>
+                                    <td>...</td>
+                                    <td>...</td>
+                                    <td>...</td>
+                                    <td>...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="text-muted mt-3">
+                        <small>Your dataset should include a date column and at least one numeric column for analysis. The system will automatically identify the appropriate columns for analysis.</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 animated slide-in-right">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">Algorithm Options</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <h6>Isolation Forest</h6>
+                        <p>Effective at detecting anomalies by isolating observations. Works well with high-dimensional data and does not require scaled features.</p>
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="me-2">Speed:</span>
+                            <div class="progress flex-grow-1" style="height: 8px;">
+                                <div class="progress-bar bg-success" role="progressbar" style="width: 85%"></div>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <span class="me-2">Accuracy:</span>
+                            <div class="progress flex-grow-1" style="height: 8px;">
+                                <div class="progress-bar bg-primary" role="progressbar" style="width: 80%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h6>One-Class SVM</h6>
+                        <p>Identifies anomalies by finding the boundary of normal data. Best for medium-sized datasets and works well with normalized data.</p>
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="me-2">Speed:</span>
+                            <div class="progress flex-grow-1" style="height: 8px;">
+                                <div class="progress-bar bg-success" role="progressbar" style="width: 70%"></div>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <span class="me-2">Accuracy:</span>
+                            <div class="progress flex-grow-1" style="height: 8px;">
+                                <div class="progress-bar bg-primary" role="progressbar" style="width: 85%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
