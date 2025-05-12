@@ -64,8 +64,14 @@ def detect_anomalies_isolation_forest(df, contamination=0.05):
     X_scaled = scaler.fit_transform(numeric_features)
     
     # Train Isolation Forest
+    # Make sure contamination is the right type
+    if contamination == 'auto':
+        use_contamination = 'auto'
+    else:
+        use_contamination = float(contamination)
+        
     model = IsolationForest(
-        contamination=contamination,  # contamination is already a float
+        contamination=use_contamination,  
         random_state=42,
         n_estimators=100
     )
@@ -196,21 +202,57 @@ def predict_future_anomalies(result_df, forecast_periods=30):
         forecast_index = range(last_idx, last_idx + forecast_periods)
     
     try:
-        # Fit ARIMA model - (p,d,q) = (5,1,0) is a good starting point for financial data
-        model = ARIMA(time_series, order=(5,1,0))
-        model_fit = model.fit()
+        # Use a simpler forecasting approach instead of ARIMA
+        # Calculate forecasts using either simple growth or average of last values
+        window_size = min(10, len(time_series) // 2) if len(time_series) > 4 else 2
+        if window_size < 1:
+            window_size = 1
+            
+        # Get the last few values
+        last_values = time_series.iloc[-window_size:].values
         
-        # Forecast future values
-        forecast = model_fit.forecast(steps=forecast_periods)
+        # Generate forecasts using either simple growth or average of last values
+        forecasts = []
+        if len(last_values) >= 2:
+            # Calculate average growth
+            growth_rates = []
+            for i in range(1, len(last_values)):
+                if last_values[i-1] != 0:  # Avoid division by zero
+                    growth_rates.append(last_values[i] / last_values[i-1])
+            
+            if growth_rates:
+                avg_growth = sum(growth_rates) / len(growth_rates)
+                if 0.8 < avg_growth < 1.2:  # Use growth only if it's reasonable
+                    last_value = last_values[-1]
+                    for _ in range(forecast_periods):
+                        next_value = last_value * avg_growth
+                        forecasts.append(next_value)
+                        last_value = next_value
+                else:
+                    # If growth is extreme, use average instead
+                    avg_value = sum(last_values) / len(last_values)
+                    forecasts = [avg_value] * forecast_periods
+            else:
+                # Fallback to average of last values
+                avg_value = sum(last_values) / len(last_values)
+                forecasts = [avg_value] * forecast_periods
+        else:
+            # If we don't have enough data, just repeat the last value
+            forecasts = [last_values[-1]] * forecast_periods
         
         # Create forecast DataFrame
         forecast_df = pd.DataFrame(index=forecast_index)
-        forecast_df[value_col] = forecast
+        forecast_df[value_col] = forecasts
         
         # Calculate anomaly threshold based on historical data
         # Use 3 sigma (standard deviations) from the mean
         mean_val = time_series.mean()
         std_val = time_series.std()
+        
+        # Handle cases where std_val is zero or NaN
+        if np.isnan(std_val) or std_val == 0:
+            std_val = abs(mean_val * 0.1) if mean_val != 0 else 1.0  # Use 10% of mean as std if std is 0
+            
         lower_threshold = mean_val - 3 * std_val
         upper_threshold = mean_val + 3 * std_val
         
