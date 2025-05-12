@@ -240,7 +240,23 @@ function initializeResultsPage() {
     const chartDataElement = document.getElementById('chart-data');
     if (chartDataElement) {
         try {
-            const chartData = JSON.parse(chartDataElement.textContent);
+            // Log the raw data first for debugging
+            console.log('Raw chart data:', chartDataElement.textContent);
+            
+            // Try to parse the chart data
+            let chartData;
+            try {
+                chartData = JSON.parse(chartDataElement.textContent);
+            } catch (parseError) {
+                // If direct parsing fails, check if the data needs any cleanup
+                const cleanedData = chartDataElement.textContent.trim();
+                chartData = JSON.parse(cleanedData);
+            }
+            
+            // Log the parsed data
+            console.log('Parsed chart data:', chartData);
+            
+            // Now create the chart
             window.financeCharts.createTimeSeriesChart('result-chart', chartData);
         } catch (error) {
             console.error('Error parsing chart data:', error);

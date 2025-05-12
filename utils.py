@@ -151,13 +151,19 @@ def detect_anomalies_one_class_svm(df, nu=0.05):
     return result_df, anomalies, performance
 
 
-def generate_chart_data(result_df):
-    """Generate data for Chart.js visualization from results DataFrame."""
-    # If DataFrame has a DatetimeIndex, convert to string format
-    if isinstance(result_df.index, pd.DatetimeIndex):
-        labels = result_df.index.strftime('%Y-%m-%d').tolist()
-    else:
-        labels = [str(x) for x in range(len(result_df))]
+def predict_future_anomalies(result_df, forecast_periods=30):
+    """
+    Predict future values and potential anomalies based on historical data.
+    
+    Args:
+        result_df: pandas DataFrame with time series data and anomaly indicators
+        forecast_periods: Number of periods to forecast
+    
+    Returns:
+        DataFrame with forecasted values and predicted anomalies
+    """
+    from statsmodels.tsa.arima.model import ARIMA
+    from scipy import stats
     
     # Get the main value column (first numeric column)
     numeric_cols = result_df.select_dtypes(include=['number']).columns
@@ -168,22 +174,137 @@ def generate_chart_data(result_df):
         if col in result_df.columns or col.capitalize() in result_df.columns:
             value_col = col if col in result_df.columns else col.capitalize()
             break
+            
+    # Get the time series data
+    time_series = result_df[value_col]
+    
+    # Check if we have a datetime index
+    has_date_index = isinstance(result_df.index, pd.DatetimeIndex)
+    
+    # Create forecast index
+    if has_date_index:
+        # If we have a date index, forecast with appropriate frequency
+        last_date = result_df.index[-1]
+        freq = pd.infer_freq(result_df.index)
+        if freq is None:
+            # If frequency can't be inferred, assume daily
+            freq = 'D'
+        forecast_index = pd.date_range(start=last_date, periods=forecast_periods+1, freq=freq)[1:]
+    else:
+        # Otherwise use numeric index
+        last_idx = len(result_df)
+        forecast_index = range(last_idx, last_idx + forecast_periods)
+    
+    try:
+        # Fit ARIMA model - (p,d,q) = (5,1,0) is a good starting point for financial data
+        model = ARIMA(time_series, order=(5,1,0))
+        model_fit = model.fit()
+        
+        # Forecast future values
+        forecast = model_fit.forecast(steps=forecast_periods)
+        
+        # Create forecast DataFrame
+        forecast_df = pd.DataFrame(index=forecast_index)
+        forecast_df[value_col] = forecast
+        
+        # Calculate anomaly threshold based on historical data
+        # Use 3 sigma (standard deviations) from the mean
+        mean_val = time_series.mean()
+        std_val = time_series.std()
+        lower_threshold = mean_val - 3 * std_val
+        upper_threshold = mean_val + 3 * std_val
+        
+        # Predict anomalies in forecast
+        forecast_df['is_anomaly'] = (forecast_df[value_col] < lower_threshold) | (forecast_df[value_col] > upper_threshold)
+        forecast_df['is_forecast'] = True
+        
+        # Add other necessary columns
+        forecast_df['anomaly_score'] = forecast_df[value_col].apply(lambda x: abs((x - mean_val) / std_val) if std_val > 0 else 0)
+        
+        return forecast_df
+    
+    except Exception as e:
+        print(f"Error in forecast: {str(e)}")
+        # Return empty DataFrame with same structure if forecasting fails
+        forecast_df = pd.DataFrame(index=forecast_index)
+        forecast_df[value_col] = np.nan
+        forecast_df['is_anomaly'] = False
+        forecast_df['is_forecast'] = True
+        forecast_df['anomaly_score'] = 0
+        return forecast_df
+
+
+def generate_chart_data(result_df, include_forecast=True):
+    """Generate data for Chart.js visualization from results DataFrame."""
+    # Create a copy to avoid modifying the original
+    df = result_df.copy()
+    
+    # If include_forecast is True, add forecast data
+    if include_forecast:
+        try:
+            forecast_df = predict_future_anomalies(result_df)
+            # Combine with original data
+            forecast_df = forecast_df.drop(columns=['is_forecast'], errors='ignore')
+            # Concatenate original data with forecast
+            df = pd.concat([df, forecast_df])
+        except Exception as e:
+            print(f"Error generating forecast: {str(e)}")
+    
+    # If DataFrame has a DatetimeIndex, convert to string format
+    if isinstance(df.index, pd.DatetimeIndex):
+        labels = [d.strftime('%Y-%m-%d') for d in df.index]
+    else:
+        labels = [str(x) for x in range(len(df))]
+    
+    # Get the main value column (first numeric column)
+    numeric_cols = df.select_dtypes(include=['number']).columns
+    value_col = numeric_cols[0]  # Use the first numeric column by default
+    
+    # If 'close', 'price', or 'value' are in columns, use one of those instead
+    for col in ['close', 'price', 'value']:
+        if col in df.columns or col.capitalize() in df.columns:
+            value_col = col if col in df.columns else col.capitalize()
+            break
     
     # Get values and anomaly indicators
-    values = result_df[value_col].tolist()
-    is_anomaly = result_df['is_anomaly'].tolist()
+    values = df[value_col].tolist()
+    is_anomaly = df['is_anomaly'].tolist()
+    
+    # Check if we have forecast data
+    has_forecast = 'is_forecast' in df.columns
     
     # Create separate datasets for normal and anomaly points
     normal_points = []
     anomaly_points = []
+    forecast_points = []
+    forecast_anomaly_points = []
     
     for i, (val, anomaly) in enumerate(zip(values, is_anomaly)):
-        if anomaly:
-            normal_points.append(None)
-            anomaly_points.append(val)
+        # Check if this point is from forecast
+        is_forecast_point = has_forecast and i >= len(result_df) and df.get('is_forecast', pd.Series([False] * len(df)))[i]
+        
+        if is_forecast_point:
+            # This is a forecast point
+            if anomaly:
+                forecast_points.append(None)
+                forecast_anomaly_points.append(val)
+                normal_points.append(None)
+                anomaly_points.append(None)
+            else:
+                forecast_points.append(val)
+                forecast_anomaly_points.append(None)
+                normal_points.append(None)
+                anomaly_points.append(None)
         else:
-            normal_points.append(val)
-            anomaly_points.append(None)
+            # This is a historical point
+            forecast_points.append(None)
+            forecast_anomaly_points.append(None)
+            if anomaly:
+                normal_points.append(None)
+                anomaly_points.append(val)
+            else:
+                normal_points.append(val)
+                anomaly_points.append(None)
     
     # Create JSON structure for Chart.js
     chart_data = {
@@ -209,6 +330,31 @@ def generate_chart_data(result_df):
             }
         ]
     }
+    
+    # Add forecast data if available
+    if include_forecast:
+        chart_data['datasets'].extend([
+            {
+                'label': 'Forecasted Data',
+                'data': forecast_points,
+                'borderColor': 'rgba(153, 102, 255, 1)',
+                'backgroundColor': 'rgba(153, 102, 255, 0.2)',
+                'borderWidth': 2,
+                'borderDash': [5, 5],
+                'pointRadius': 2,
+                'pointHoverRadius': 4
+            },
+            {
+                'label': 'Predicted Anomalies',
+                'data': forecast_anomaly_points,
+                'borderColor': 'rgba(255, 159, 64, 1)',
+                'backgroundColor': 'rgba(255, 159, 64, 0.2)',
+                'borderWidth': 2,
+                'pointRadius': 6,
+                'pointHoverRadius': 8,
+                'pointStyle': 'triangle'
+            }
+        ])
     
     return json.dumps(chart_data)
 
