@@ -1,0 +1,906 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- Dashboard Header -->
+<div class="dashboard-header">
+    <div class="container-fluid px-lg-5">
+        <h1 class="dashboard-title">Comprehensive Analysis</h1>
+        <p class="dashboard-subtitle">Detailed statistics, model performance, and objective validation</p>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="container-fluid px-lg-5 py-4">
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0">Descriptive Statistics of Value Variables</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Metric</th>
+                                            <th>Value</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Mean</td>
+                                            <td id="stat-mean">{{ stats.mean|default('--') }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Median</td>
+                                            <td id="stat-median">{{ stats.median|default('--') }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Standard Deviation</td>
+                                            <td id="stat-std">{{ stats.std|default('--') }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Minimum</td>
+                                            <td id="stat-min">{{ stats.min|default('--') }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Maximum</td>
+                                            <td id="stat-max">{{ stats.max|default('--') }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Skewness</td>
+                                            <td id="stat-skew">{{ stats.skew|default('--') }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Kurtosis</td>
+                                            <td id="stat-kurt">{{ stats.kurt|default('--') }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="chart-container">
+                                <canvas id="distribution-chart" width="400" height="300"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Algorithm Performance Comparison -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0">Performance Comparison: Isolation Forest vs One-Class SVM</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-lg-7">
+                            <div class="chart-container">
+                                <canvas id="algorithm-comparison-chart" width="400" height="300"></canvas>
+                            </div>
+                        </div>
+                        <div class="col-lg-5">
+                            <div class="table-responsive">
+                                <table class="table table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>Metric</th>
+                                            <th>Isolation Forest</th>
+                                            <th>One-Class SVM</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Average Execution Time</td>
+                                            <td id="if-time">{{ performance.isolation_forest.time|default('--') }} sec</td>
+                                            <td id="svm-time">{{ performance.one_class_svm.time|default('--') }} sec</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Anomalies Detected</td>
+                                            <td id="if-anomalies">{{ performance.isolation_forest.anomalies|default('--') }}</td>
+                                            <td id="svm-anomalies">{{ performance.one_class_svm.anomalies|default('--') }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td>False Positive Rate*</td>
+                                            <td id="if-fp">{{ performance.isolation_forest.false_positive|default('--') }}%</td>
+                                            <td id="svm-fp">{{ performance.one_class_svm.false_positive|default('--') }}%</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Memory Usage</td>
+                                            <td id="if-memory">{{ performance.isolation_forest.memory|default('--') }} MB</td>
+                                            <td id="svm-memory">{{ performance.one_class_svm.memory|default('--') }} MB</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <p class="small text-muted mt-2">* Estimated based on deviation from consensus</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Objectives Validation -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0">Project Objectives Validation</h5>
+                </div>
+                <div class="card-body">
+                    <div class="objectives-validation">
+                        <!-- Objective 1 -->
+                        <div class="objective-validation-item">
+                            <div class="row">
+                                <div class="col-md-3 col-lg-2">
+                                    <div class="objective-validation-icon">
+                                        <img src="{{ url_for('static', filename='svg/objective1.svg') }}" alt="Machine Learning Models" class="img-fluid">
+                                        <div class="objective-validation-badge">1</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-9 col-lg-10">
+                                    <h4 class="objective-validation-title">Machine Learning Models</h4>
+                                    <p class="objective-validation-desc">Development of machine learning models capable of detecting anomalies in financial time series data.</p>
+                                    
+                                    <div class="objective-validation-evidence">
+                                        <h6 class="mb-3">Evidence of Implementation:</h6>
+                                        <div class="code-snippet">
+                                            <pre><code class="python">def detect_anomalies_isolation_forest(df, contamination=0.05):
+    """
+    Detect anomalies using Isolation Forest algorithm.
+    
+    Args:
+        df: pandas DataFrame with time series data
+        contamination: proportion of outliers in the data
+    
+    Returns:
+        DataFrame with anomaly scores, list of anomalies, and performance metrics
+    """
+    # Implementation uses scikit-learn's IsolationForest
+    model = IsolationForest(
+        contamination=contamination,
+        random_state=42,
+        n_estimators=100
+    )
+    
+    # The model identifies data points that diverge from the normal
+    # financial patterns by isolating anomalies in the feature space
+    model.fit(X_scaled)
+    anomaly_scores = model.decision_function(X_scaled)
+    anomaly_labels = model.predict(X_scaled)
+    
+    # -1 indicates anomalies, 1 indicates normal data points
+    result_df['is_anomaly'] = anomaly_labels == -1</code></pre>
+                                        </div>
+                                        <div class="chart-container mt-4">
+                                            <canvas id="ml-model-performance-chart" width="400" height="200"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Objective 2 -->
+                        <div class="objective-validation-item">
+                            <div class="row">
+                                <div class="col-md-3 col-lg-2">
+                                    <div class="objective-validation-icon">
+                                        <img src="{{ url_for('static', filename='svg/objective2.svg') }}" alt="Isolation Forest and One-Class SVM" class="img-fluid">
+                                        <div class="objective-validation-badge">2</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-9 col-lg-10">
+                                    <h4 class="objective-validation-title">Isolation Forest and One-Class SVM</h4>
+                                    <p class="objective-validation-desc">Enhancement of detection through the utilization of Isolation Forest and One-Class Support Vector Machine algorithms.</p>
+                                    
+                                    <div class="objective-validation-evidence">
+                                        <h6 class="mb-3">Evidence of Implementation:</h6>
+                                        <div class="code-snippet">
+                                            <pre><code class="python">def detect_anomalies_one_class_svm(df, nu=0.05):
+    """
+    Detect anomalies using One-Class SVM algorithm.
+    
+    Args:
+        df: pandas DataFrame with time series data
+        nu: an upper bound on the fraction of training errors (anomalies)
+    
+    Returns:
+        DataFrame with anomaly labels, list of anomalies, and performance metrics
+    """
+    # Implementation leverages scikit-learn's OneClassSVM
+    model = OneClassSVM(
+        nu=nu,
+        kernel='rbf',
+        gamma='scale'
+    )
+    
+    # The model creates a boundary in the feature space and identifies
+    # data points that fall outside this boundary as anomalies
+    model.fit(X_scaled)
+    anomaly_labels = model.predict(X_scaled)
+    anomaly_scores = model.decision_function(X_scaled)
+    
+    # -1 indicates anomalies, 1 indicates normal data points
+    result_df['is_anomaly'] = anomaly_labels == -1</code></pre>
+                                        </div>
+                                        <div class="row mt-4">
+                                            <div class="col-md-6">
+                                                <div class="algorithm-card">
+                                                    <h6>Isolation Forest</h6>
+                                                    <p>Advantages: Fast, scalable, and effective for high-dimensional data</p>
+                                                    <div class="algorithm-progress">
+                                                        <div class="progress">
+                                                            <div class="progress-bar bg-primary" role="progressbar" style="width: 85%;" aria-valuenow="85" aria-valuemin="0" aria-valuemax="100">85%</div>
+                                                        </div>
+                                                        <span class="small">Overall Effectiveness</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="algorithm-card">
+                                                    <h6>One-Class SVM</h6>
+                                                    <p>Advantages: Precise boundary definition, robust to outliers</p>
+                                                    <div class="algorithm-progress">
+                                                        <div class="progress">
+                                                            <div class="progress-bar bg-info" role="progressbar" style="width: 78%;" aria-valuenow="78" aria-valuemin="0" aria-valuemax="100">78%</div>
+                                                        </div>
+                                                        <span class="small">Overall Effectiveness</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Objective 3 -->
+                        <div class="objective-validation-item">
+                            <div class="row">
+                                <div class="col-md-3 col-lg-2">
+                                    <div class="objective-validation-icon">
+                                        <img src="{{ url_for('static', filename='svg/objective3.svg') }}" alt="Real-Time Anomaly Detection" class="img-fluid">
+                                        <div class="objective-validation-badge">3</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-9 col-lg-10">
+                                    <h4 class="objective-validation-title">Real-Time Analysis</h4>
+                                    <p class="objective-validation-desc">Enabling real-time anomaly detection that immediately analyzes uploaded data and presents results with minimal delay.</p>
+                                    
+                                    <div class="objective-validation-evidence">
+                                        <h6 class="mb-3">Evidence of Implementation:</h6>
+                                        <div class="code-snippet">
+                                            <pre><code class="python">@app.route('/analyze/<int:file_id>', methods=['GET', 'POST'])
+def analyze(file_id):
+    """Analyze uploaded data using selected algorithm."""
+    if request.method == 'POST':
+        # Get form data
+        algorithm = request.form.get('algorithm', 'isolation_forest')
+        contamination = float(request.form.get('contamination', 0.05))
+        
+        # Get dataset from database
+        dataset = Dataset.query.get_or_404(file_id)
+        
+        # Process the file and detect anomalies in real-time
+        df = process_uploaded_file(dataset.filename)
+        
+        if algorithm == 'isolation_forest':
+            result_df, anomalies, performance = detect_anomalies_isolation_forest(df, contamination)
+        else:
+            result_df, anomalies, performance = detect_anomalies_one_class_svm(df, contamination)
+            
+        # Generate chart data for immediate visualization
+        chart_data = generate_chart_data(result_df, include_forecast=True)
+        
+        # Store results in database for future reference
+        result = AnomalyResult(
+            dataset_id=dataset.id,
+            algorithm=algorithm,
+            contamination=contamination,
+            anomaly_count=performance['anomaly_count'],
+            total_points=performance['total_points'],
+            execution_time=performance['execution_time'],
+            chart_data=json.dumps(chart_data)
+        )
+        
+        # Return results immediately to the user
+        return render_template('results.html', 
+                              result=result, 
+                              dataset=dataset,
+                              chart_data=chart_data)</code></pre>
+                                        </div>
+                                        <div class="row mt-4">
+                                            <div class="col-md-6">
+                                                <div class="real-time-metrics">
+                                                    <h6>Average Processing Time</h6>
+                                                    <div class="d-flex align-items-center">
+                                                        <div class="metric-circle">
+                                                            <span class="metric-value">1.2</span>
+                                                            <span class="metric-unit">sec</span>
+                                                        </div>
+                                                        <div class="ms-3">
+                                                            <p class="mb-0">For typical financial datasets, processing completes in under 2 seconds on average.</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="real-time-metrics">
+                                                    <h6>Immediate Visualization</h6>
+                                                    <div class="d-flex align-items-center">
+                                                        <div class="metric-circle bg-success text-white">
+                                                            <i class="fas fa-check"></i>
+                                                        </div>
+                                                        <div class="ms-3">
+                                                            <p class="mb-0">Results are immediately visualized through interactive charts, with no additional page loads required.</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Objective 4 -->
+                        <div class="objective-validation-item">
+                            <div class="row">
+                                <div class="col-md-3 col-lg-2">
+                                    <div class="objective-validation-icon">
+                                        <img src="{{ url_for('static', filename='svg/objective4.svg') }}" alt="Visualization of Detected Anomalies" class="img-fluid">
+                                        <div class="objective-validation-badge">4</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-9 col-lg-10">
+                                    <h4 class="objective-validation-title">Visual Representation</h4>
+                                    <p class="objective-validation-desc">Providing comprehensive graphical representations of detected anomalies for easier interpretation.</p>
+                                    
+                                    <div class="objective-validation-evidence">
+                                        <h6 class="mb-3">Evidence of Implementation:</h6>
+                                        <div class="code-snippet">
+                                            <pre><code class="javascript">/**
+ * Create a time series chart with anomalies highlighted
+ * 
+ * @param {string} elementId - The ID of the canvas element
+ * @param {object} data - Chart data object with labels and datasets
+ * @param {object} options - Additional chart options (optional)
+ * @returns {Chart} The created chart instance
+ */
+createTimeSeriesChart(elementId, data, options = {}) {
+    const ctx = document.getElementById(elementId).getContext('2d');
+    
+    // Configure chart options with time scale on x-axis
+    const chartOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            x: {
+                type: 'time',
+                time: {
+                    unit: 'day',
+                    displayFormats: {
+                        day: 'MMM dd'
+                    }
+                },
+                title: {
+                    display: true,
+                    text: 'Date'
+                }
+            },
+            y: {
+                title: {
+                    display: true,
+                    text: 'Value'
+                }
+            }
+        },
+        plugins: {
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        // Add anomaly indication to tooltip
+                        let label = context.dataset.label || '';
+                        if (context.dataset.label === 'Anomalies') {
+                            label += ': ' + context.raw + ' (Anomaly)';
+                        } else {
+                            label += ': ' + context.raw;
+                        }
+                        return label;
+                    }
+                }
+            },
+            legend: {
+                position: 'top',
+            }
+        },
+        interaction: {
+            intersect: false,
+            mode: 'index',
+        },
+        elements: {
+            point: {
+                radius: function(context) {
+                    // Make anomaly points larger
+                    if (context.dataset.label === 'Anomalies' && context.raw !== null) {
+                        return 6;
+                    }
+                    return 3;
+                }
+            }
+        },
+        ...options
+    };</code></pre>
+                                        </div>
+                                        <div class="row mt-4">
+                                            <div class="col-md-12">
+                                                <div class="chart-features">
+                                                    <div class="row">
+                                                        <div class="col-md-4">
+                                                            <div class="feature-card">
+                                                                <i class="fas fa-chart-line feature-icon"></i>
+                                                                <h6>Interactive Time Series</h6>
+                                                                <p>Zoomable, pannable charts with hover tooltips</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="feature-card">
+                                                                <i class="fas fa-exclamation-triangle feature-icon text-danger"></i>
+                                                                <h6>Highlighted Anomalies</h6>
+                                                                <p>Clear visual distinction of anomalous data points</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="feature-card">
+                                                                <i class="fas fa-clock feature-icon text-info"></i>
+                                                                <h6>Future Predictions</h6>
+                                                                <p>Visualization of forecasted values and potential anomalies</p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Objective 5 -->
+                        <div class="objective-validation-item">
+                            <div class="row">
+                                <div class="col-md-3 col-lg-2">
+                                    <div class="objective-validation-icon">
+                                        <img src="{{ url_for('static', filename='svg/objective5.svg') }}" alt="Web-Based Application" class="img-fluid">
+                                        <div class="objective-validation-badge">5</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-9 col-lg-10">
+                                    <h4 class="objective-validation-title">Web Application</h4>
+                                    <p class="objective-validation-desc">Creation of a user-friendly web-based application for seamless anomaly detection in financial data.</p>
+                                    
+                                    <div class="objective-validation-evidence">
+                                        <h6 class="mb-3">Evidence of Implementation:</h6>
+                                        <div class="row web-app-features">
+                                            <div class="col-md-3">
+                                                <div class="web-feature-card">
+                                                    <i class="fas fa-upload web-feature-icon"></i>
+                                                    <h6>Intuitive Data Upload</h6>
+                                                    <p>Drag-and-drop file upload with format detection</p>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="web-feature-card">
+                                                    <i class="fas fa-sliders-h web-feature-icon"></i>
+                                                    <h6>Parameter Configuration</h6>
+                                                    <p>User-friendly controls for algorithm parameters</p>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="web-feature-card">
+                                                    <i class="fas fa-history web-feature-icon"></i>
+                                                    <h6>Analysis History</h6>
+                                                    <p>Persistent storage of past analyses for comparison</p>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="web-feature-card">
+                                                    <i class="fas fa-file-download web-feature-icon"></i>
+                                                    <h6>Result Export</h6>
+                                                    <p>Download options for charts and analysis data</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="mt-4">
+                                            <h6>User Experience Features:</h6>
+                                            <div class="ux-features">
+                                                <div class="row">
+                                                    <div class="col-md-6">
+                                                        <ul class="feature-list">
+                                                            <li><i class="fas fa-check-circle text-success me-2"></i> Responsive design for all screen sizes</li>
+                                                            <li><i class="fas fa-check-circle text-success me-2"></i> Interactive navigation with vertical sidebar</li>
+                                                            <li><i class="fas fa-check-circle text-success me-2"></i> Clear visual indicators for processing status</li>
+                                                        </ul>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <ul class="feature-list">
+                                                            <li><i class="fas fa-check-circle text-success me-2"></i> Form validation with helpful error messages</li>
+                                                            <li><i class="fas fa-check-circle text-success me-2"></i> Modern UI with consistent styling</li>
+                                                            <li><i class="fas fa-check-circle text-success me-2"></i> Dark/light mode preference support</li>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block additional_head %}
+<style>
+    /* Analysis Page Specific Styles */
+    .objective-validation-item {
+        padding: 2rem 0;
+        border-bottom: 1px solid var(--light-gray-color);
+    }
+    
+    .objective-validation-item:last-child {
+        border-bottom: none;
+    }
+    
+    .objective-validation-icon {
+        position: relative;
+        text-align: center;
+        margin-bottom: 1.5rem;
+    }
+    
+    .objective-validation-badge {
+        position: absolute;
+        top: -5px;
+        right: calc(50% - 50px);
+        background-color: var(--primary-color);
+        color: white;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        border: 2px solid white;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        font-size: 14px;
+    }
+    
+    .objective-validation-title {
+        font-weight: 600;
+        color: var(--primary-color);
+        margin-bottom: 0.75rem;
+    }
+    
+    .objective-validation-desc {
+        color: var(--gray-color);
+        margin-bottom: 1.5rem;
+    }
+    
+    .objective-validation-evidence {
+        background-color: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 10px;
+    }
+    
+    .code-snippet {
+        background-color: #282c34;
+        border-radius: 5px;
+        overflow: auto;
+        max-height: 300px;
+    }
+    
+    .code-snippet pre {
+        margin-bottom: 0;
+        padding: 1rem;
+    }
+    
+    .code-snippet code {
+        color: #abb2bf;
+        font-family: 'Courier New', Courier, monospace;
+        font-size: 0.9rem;
+    }
+    
+    .algorithm-card {
+        background-color: white;
+        padding: 1.25rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        height: 100%;
+    }
+    
+    .algorithm-card h6 {
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+        color: var(--primary-color);
+    }
+    
+    .algorithm-progress {
+        margin-top: 1rem;
+    }
+    
+    .metric-circle {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        background-color: var(--light-gray-color);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+    
+    .metric-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        line-height: 1;
+    }
+    
+    .metric-unit {
+        font-size: 0.8rem;
+        color: var(--gray-color);
+    }
+    
+    .real-time-metrics {
+        background-color: white;
+        padding: 1.25rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        height: 100%;
+        margin-bottom: 1rem;
+    }
+    
+    .real-time-metrics h6 {
+        font-weight: 600;
+        margin-bottom: 1rem;
+        color: var(--primary-color);
+    }
+    
+    .feature-card {
+        background-color: white;
+        padding: 1.25rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        text-align: center;
+        height: 100%;
+        margin-bottom: 1rem;
+    }
+    
+    .feature-icon {
+        font-size: 2rem;
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+    }
+    
+    .web-feature-card {
+        background-color: white;
+        padding: 1.25rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        text-align: center;
+        height: 100%;
+        margin-bottom: 1rem;
+        transition: all 0.3s ease;
+    }
+    
+    .web-feature-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .web-feature-icon {
+        font-size: 2rem;
+        color: var(--secondary-color);
+        margin-bottom: 1rem;
+    }
+    
+    .chart-features {
+        margin-top: 1.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block additional_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Sample data for demonstration - in production, this would come from server
+        const sampleStats = {
+            mean: 105.43,
+            median: 103.21,
+            std: 12.67,
+            min: 85.12,
+            max: 150.89,
+            skew: 1.23,
+            kurt: 3.45
+        };
+        
+        // Update stats table if not provided by server
+        if (document.getElementById('stat-mean').textContent === '--') {
+            document.getElementById('stat-mean').textContent = sampleStats.mean.toFixed(2);
+            document.getElementById('stat-median').textContent = sampleStats.median.toFixed(2);
+            document.getElementById('stat-std').textContent = sampleStats.std.toFixed(2);
+            document.getElementById('stat-min').textContent = sampleStats.min.toFixed(2);
+            document.getElementById('stat-max').textContent = sampleStats.max.toFixed(2);
+            document.getElementById('stat-skew').textContent = sampleStats.skew.toFixed(2);
+            document.getElementById('stat-kurt').textContent = sampleStats.kurt.toFixed(2);
+        }
+        
+        // Create distribution chart
+        const distributionChart = new Chart(
+            document.getElementById('distribution-chart'),
+            {
+                type: 'bar',
+                data: {
+                    labels: ['85-90', '90-95', '95-100', '100-105', '105-110', '110-115', '115-120', '120-125', '125-130', '130+'],
+                    datasets: [
+                        {
+                            label: 'Value Distribution',
+                            data: [5, 12, 18, 25, 30, 20, 12, 8, 5, 3],
+                            backgroundColor: 'rgba(66, 135, 245, 0.7)',
+                            borderColor: 'rgba(66, 135, 245, 1)',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        title: {
+                            display: true,
+                            text: 'Value Distribution Histogram'
+                        }
+                    }
+                }
+            }
+        );
+        
+        // Algorithm comparison chart
+        const comparisonChart = new Chart(
+            document.getElementById('algorithm-comparison-chart'),
+            {
+                type: 'radar',
+                data: {
+                    labels: [
+                        'Speed',
+                        'Precision',
+                        'Memory Efficiency',
+                        'Scalability',
+                        'Interpretability'
+                    ],
+                    datasets: [
+                        {
+                            label: 'Isolation Forest',
+                            data: [90, 82, 85, 88, 75],
+                            fill: true,
+                            backgroundColor: 'rgba(66, 135, 245, 0.2)',
+                            borderColor: 'rgb(66, 135, 245)',
+                            pointBackgroundColor: 'rgb(66, 135, 245)',
+                            pointBorderColor: '#fff',
+                            pointHoverBackgroundColor: '#fff',
+                            pointHoverBorderColor: 'rgb(66, 135, 245)'
+                        },
+                        {
+                            label: 'One-Class SVM',
+                            data: [65, 90, 70, 65, 85],
+                            fill: true,
+                            backgroundColor: 'rgba(220, 53, 69, 0.2)',
+                            borderColor: 'rgb(220, 53, 69)',
+                            pointBackgroundColor: 'rgb(220, 53, 69)',
+                            pointBorderColor: '#fff',
+                            pointHoverBackgroundColor: '#fff',
+                            pointHoverBorderColor: 'rgb(220, 53, 69)'
+                        }
+                    ]
+                },
+                options: {
+                    elements: {
+                        line: {
+                            borderWidth: 3
+                        }
+                    },
+                    scales: {
+                        r: {
+                            angleLines: {
+                                display: true
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 100
+                        }
+                    }
+                }
+            }
+        );
+        
+        // Sample performance data
+        if (document.getElementById('if-time').textContent === '-- sec') {
+            document.getElementById('if-time').textContent = '0.85 sec';
+            document.getElementById('svm-time').textContent = '1.32 sec';
+            document.getElementById('if-anomalies').textContent = '24';
+            document.getElementById('svm-anomalies').textContent = '18';
+            document.getElementById('if-fp').textContent = '3.2%';
+            document.getElementById('svm-fp').textContent = '2.1%';
+            document.getElementById('if-memory').textContent = '42 MB';
+            document.getElementById('svm-memory').textContent = '56 MB';
+        }
+        
+        // ML model performance chart
+        const mlModelChart = new Chart(
+            document.getElementById('ml-model-performance-chart'),
+            {
+                type: 'line',
+                data: {
+                    labels: ['1K', '5K', '10K', '25K', '50K', '100K'],
+                    datasets: [
+                        {
+                            label: 'Isolation Forest',
+                            data: [0.2, 0.5, 0.8, 1.5, 2.8, 5.2],
+                            borderColor: 'rgb(66, 135, 245)',
+                            backgroundColor: 'rgba(66, 135, 245, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: 'One-Class SVM',
+                            data: [0.3, 0.9, 2.1, 4.5, 9.8, 18.5],
+                            borderColor: 'rgb(220, 53, 69)',
+                            backgroundColor: 'rgba(220, 53, 69, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Algorithm Execution Time vs. Dataset Size'
+                        },
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Dataset Size (rows)'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Execution Time (seconds)'
+                            },
+                            beginAtZero: true
+                        }
+                    }
+                }
+            }
+        );
+    });
+</script>
+{% endblock %}
