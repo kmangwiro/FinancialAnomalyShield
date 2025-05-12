@@ -1,197 +1,718 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div id="results-page" class="container py-5">
+<div id="results-page" class="container-fluid py-4 px-lg-5">
     <div class="row mb-4">
-        <div class="col-12 text-center">
-            <h1 class="section-title text-center">Anomaly Detection Results</h1>
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1 class="section-title">Anomaly Detection Results</h1>
+                <button id="download-report-btn" class="btn btn-primary">
+                    <i class="fas fa-file-pdf me-2"></i>Download Report
+                </button>
+            </div>
             <p class="lead">Analysis of your financial time series data</p>
         </div>
     </div>
     
-    <!-- Summary Stats -->
-    <div class="row mb-4">
-        <div class="col-md-4 mb-4 mb-md-0">
-            <div class="card animated slide-in-left">
-                <div class="card-header">
-                    <h5 class="mb-0">Analysis Summary</h5>
-                </div>
-                <div class="card-body">
-                    <div class="anomaly-stat">
-                        <div class="anomaly-value" id="anomaly-count">{{ anomaly_count }}</div>
-                        <div class="anomaly-label">Anomalies Detected</div>
+    <div id="report-content">
+        <!-- Summary Stats -->
+        <div class="row mb-4">
+            <div class="col-md-4 mb-4 mb-md-0">
+                <div class="card animated slide-in-left">
+                    <div class="card-header">
+                        <h5 class="mb-0">Analysis Summary</h5>
                     </div>
-                    <div class="anomaly-stat">
-                        <div class="anomaly-value" id="normal-count">{{ total_points - anomaly_count }}</div>
-                        <div class="anomaly-label">Normal Data Points</div>
-                    </div>
-                    <div class="algorithm-info">
-                        <p><strong>Algorithm:</strong> {{ algorithm | title }}</p>
-                        {% if algorithm == 'isolation_forest' %}
-                        <p><strong>Contamination:</strong> {{ contamination }}</p>
-                        {% else %}
-                        <p><strong>Nu:</strong> {{ contamination }}</p>
-                        {% endif %}
-                        <p><strong>Execution Time:</strong> {{ performance.execution_time_sec|round(3) }} seconds</p>
+                    <div class="card-body">
+                        <div class="anomaly-stat">
+                            <div class="anomaly-value" id="anomaly-count">{{ anomaly_count }}</div>
+                            <div class="anomaly-label">Anomalies Detected</div>
+                        </div>
+                        <div class="anomaly-stat">
+                            <div class="anomaly-value" id="normal-count">{{ total_points - anomaly_count }}</div>
+                            <div class="anomaly-label">Normal Data Points</div>
+                        </div>
+                        <div class="algorithm-info">
+                            <p><strong>Algorithm:</strong> {{ algorithm | title | replace('_', ' ') }}</p>
+                            {% if algorithm == 'isolation_forest' %}
+                            <p><strong>Contamination:</strong> {{ contamination }}</p>
+                            {% else %}
+                            <p><strong>Nu:</strong> {{ contamination }}</p>
+                            {% endif %}
+                            <p><strong>Execution Time:</strong> {{ performance.execution_time_sec|round(3) }} seconds</p>
+                            <p><strong>Analysis Date:</strong> {{ now().strftime('%Y-%m-%d %H:%M') }}</p>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
-        
-        <div class="col-md-8">
-            <div class="card animated slide-in-right">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0">Anomaly Distribution</h5>
-                    <div class="btn-group">
-                        <button class="btn btn-sm btn-outline-secondary active">Chart</button>
-                        <button class="btn btn-sm btn-outline-secondary">Table</button>
-                    </div>
-                </div>
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-5">
-                            <canvas id="anomaly-distribution-chart" height="200"></canvas>
+            
+            <div class="col-md-8">
+                <div class="card animated slide-in-right">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Anomaly Distribution</h5>
+                        <div class="btn-group">
+                            <button class="btn btn-sm btn-outline-secondary active" data-view="chart">Chart</button>
+                            <button class="btn btn-sm btn-outline-secondary" data-view="table">Table</button>
                         </div>
-                        <div class="col-md-7">
-                            <div class="mb-3">
-                                <h6>Analysis Insights:</h6>
-                                <ul class="list-group list-group-flush">
-                                    <li class="list-group-item bg-transparent">
-                                        <i class="fas fa-check-circle text-success me-2"></i>
-                                        {{ anomaly_count }} anomalies detected ({{ (anomaly_count / total_points * 100) | round(2) }}% of data)
-                                    </li>
-                                    <li class="list-group-item bg-transparent">
-                                        <i class="fas fa-info-circle text-primary me-2"></i>
-                                        {% if (anomaly_count / total_points * 100) < 2 %}
-                                        Low anomaly rate suggests stable financial series
-                                        {% elif (anomaly_count / total_points * 100) < 5 %}
-                                        Normal anomaly rate for financial markets
-                                        {% else %}
-                                        Higher than average anomaly rate - increased volatility
-                                        {% endif %}
-                                    </li>
-                                    <li class="list-group-item bg-transparent">
-                                        <i class="fas fa-chart-line text-info me-2"></i>
-                                        {{ algorithm | title | replace('_', ' ') }} algorithm performed with high confidence
-                                    </li>
-                                </ul>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-5">
+                                <canvas id="anomaly-distribution-chart" height="200"></canvas>
+                            </div>
+                            <div class="col-md-7">
+                                <div class="mb-3">
+                                    <h6>Analysis Insights:</h6>
+                                    <ul class="list-group list-group-flush">
+                                        <li class="list-group-item bg-transparent">
+                                            <i class="fas fa-check-circle text-success me-2"></i>
+                                            {{ anomaly_count }} anomalies detected ({{ (anomaly_count / total_points * 100) | round(2) }}% of data)
+                                        </li>
+                                        <li class="list-group-item bg-transparent">
+                                            <i class="fas fa-info-circle text-primary me-2"></i>
+                                            {% if (anomaly_count / total_points * 100) < 2 %}
+                                            Low anomaly rate suggests stable financial series
+                                            {% elif (anomaly_count / total_points * 100) < 5 %}
+                                            Normal anomaly rate for financial markets
+                                            {% else %}
+                                            Higher than average anomaly rate - increased volatility
+                                            {% endif %}
+                                        </li>
+                                        <li class="list-group-item bg-transparent">
+                                            <i class="fas fa-chart-line text-info me-2"></i>
+                                            {{ algorithm | title | replace('_', ' ') }} algorithm performed with high confidence
+                                        </li>
+                                    </ul>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
-    
-    <!-- Main Results Chart -->
-    <div class="row mb-4">
-        <div class="col-12">
-            <div class="card animated slide-in-up">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0">Time Series with Detected Anomalies</h5>
-                    <div>
-                        <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="tooltip" title="Download as PNG">
-                            <i class="fas fa-download"></i>
-                        </button>
-                        <button class="btn btn-sm btn-outline-secondary ms-2" data-bs-toggle="tooltip" title="Expand View">
-                            <i class="fas fa-expand"></i>
-                        </button>
-                    </div>
-                </div>
-                <div class="card-body">
-                    <div class="chart-container">
-                        <canvas id="result-chart"></canvas>
-                    </div>
-                    <script id="chart-data" type="application/json">{{ chart_data | safe }}</script>
-                </div>
-            </div>
-        </div>
-    </div>
-    
-    <!-- Algorithm Comparison & Details -->
-    <div class="row">
-        {% if algorithm == 'isolation_forest' %}
-        <div class="col-md-6 mb-4 mb-md-0">
-            <div class="card h-100 animated slide-in-left">
-                <div class="card-header">
-                    <h5 class="mb-0">Isolation Forest Details</h5>
-                </div>
-                <div class="card-body">
-                    <p>The Isolation Forest algorithm detects anomalies by isolating observations. It works by:</p>
-                    <ol>
-                        <li>Randomly selecting a feature</li>
-                        <li>Randomly selecting a split value between the max and min values of the selected feature</li>
-                        <li>Recursively creating partitions by splitting data points</li>
-                        <li>Isolating anomalies closer to the root of the tree</li>
-                    </ol>
-                    <p><strong>Key parameters used:</strong></p>
-                    <ul>
-                        <li><strong>Contamination:</strong> {{ contamination }} (expected proportion of outliers)</li>
-                        <li><strong>n_estimators:</strong> 100 (number of base estimators)</li>
-                        <li><strong>max_samples:</strong> "auto" (number of samples to draw for each base estimator)</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-        {% else %}
-        <div class="col-md-6 mb-4 mb-md-0">
-            <div class="card h-100 animated slide-in-left">
-                <div class="card-header">
-                    <h5 class="mb-0">One-Class SVM Details</h5>
-                </div>
-                <div class="card-body">
-                    <p>The One-Class SVM algorithm works by finding the boundary that contains the "normal" data points. It:</p>
-                    <ol>
-                        <li>Maps data to a high-dimensional feature space via a kernel function</li>
-                        <li>Finds the maximum margin hyperplane that separates data from the origin</li>
-                        <li>Identifies points beyond this boundary as anomalies</li>
-                        <li>Works well for medium-sized datasets with complex patterns</li>
-                    </ol>
-                    <p><strong>Key parameters used:</strong></p>
-                    <ul>
-                        <li><strong>Nu:</strong> {{ contamination }} (upper bound on fraction of outliers)</li>
-                        <li><strong>Kernel:</strong> RBF (radial basis function)</li>
-                        <li><strong>Gamma:</strong> "scale" (kernel coefficient)</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-        {% endif %}
         
-        <div class="col-md-6">
-            <div class="card h-100 animated slide-in-right">
-                <div class="card-header">
-                    <h5 class="mb-0">Next Steps</h5>
+        <!-- Main Results Chart -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card animated slide-in-up">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Time Series with Detected Anomalies</h5>
+                        <div>
+                            <button class="btn btn-sm btn-outline-secondary chart-download" data-chart="result-chart" data-bs-toggle="tooltip" title="Download as PNG">
+                                <i class="fas fa-download"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-secondary ms-2 chart-fullscreen" data-chart="result-chart" data-bs-toggle="tooltip" title="Expand View">
+                                <i class="fas fa-expand"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="result-chart"></canvas>
+                        </div>
+                        <script id="chart-data" type="application/json">{{ chart_data | safe }}</script>
+                    </div>
                 </div>
-                <div class="card-body">
-                    <div class="mb-4">
-                        <h6><i class="fas fa-search me-2 text-primary"></i> Investigate Detected Anomalies</h6>
-                        <p>Examine the detected anomalies in detail to understand their potential causes, such as market events, data errors, or genuine outliers.</p>
+            </div>
+        </div>
+        
+        <!-- Histogram and Overlay Plot -->
+        <div class="row mb-4">
+            <div class="col-md-6 mb-4 mb-md-0">
+                <div class="card animated slide-in-left">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Value Distribution Histogram</h5>
+                        <div>
+                            <button class="btn btn-sm btn-outline-secondary chart-download" data-chart="histogram-chart" data-bs-toggle="tooltip" title="Download as PNG">
+                                <i class="fas fa-download"></i>
+                            </button>
+                        </div>
                     </div>
-                    <div class="mb-4">
-                        <h6><i class="fas fa-cogs me-2 text-primary"></i> Refine Algorithm Parameters</h6>
-                        <p>Adjust the algorithm parameters to fine-tune the sensitivity of anomaly detection based on your specific data requirements.</p>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="histogram-chart"></canvas>
+                        </div>
                     </div>
-                    <div>
-                        <h6><i class="fas fa-chart-line me-2 text-primary"></i> Compare Multiple Algorithms</h6>
-                        <p>Run both Isolation Forest and One-Class SVM to compare results and get a more comprehensive view of potential anomalies.</p>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card animated slide-in-right">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Anomaly Overlay Plot</h5>
+                        <div>
+                            <button class="btn btn-sm btn-outline-secondary chart-download" data-chart="overlay-chart" data-bs-toggle="tooltip" title="Download as PNG">
+                                <i class="fas fa-download"></i>
+                            </button>
+                        </div>
                     </div>
-                    <div class="mt-4 text-center">
-                        <a href="{{ url_for('upload') }}" class="btn btn-primary me-2">
-                            <i class="fas fa-upload me-2"></i>Upload New Data
-                        </a>
-                        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
-                            <i class="fas fa-tachometer-alt me-2"></i>Return to Dashboard
-                        </a>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="overlay-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Results Table -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card animated slide-in-up">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Detailed Results</h5>
+                        <div>
+                            <div class="input-group input-group-sm">
+                                <input type="text" class="form-control" id="table-search" placeholder="Search data...">
+                                <button class="btn btn-outline-secondary" type="button">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                            <table class="table table-hover" id="results-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date/Time</th>
+                                        <th>Value</th>
+                                        <th>Anomaly Score</th>
+                                        <th>Status</th>
+                                        <th>Deviation</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Table will be populated with JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Algorithm Details & Next Steps -->
+        <div class="row">
+            {% if algorithm == 'isolation_forest' %}
+            <div class="col-md-6 mb-4 mb-md-0">
+                <div class="card h-100 animated slide-in-left">
+                    <div class="card-header">
+                        <h5 class="mb-0">Isolation Forest Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>The Isolation Forest algorithm detects anomalies by isolating observations. It works by:</p>
+                        <ol>
+                            <li>Randomly selecting a feature</li>
+                            <li>Randomly selecting a split value between the max and min values of the selected feature</li>
+                            <li>Recursively creating partitions by splitting data points</li>
+                            <li>Isolating anomalies closer to the root of the tree</li>
+                        </ol>
+                        <p><strong>Key parameters used:</strong></p>
+                        <ul>
+                            <li><strong>Contamination:</strong> {{ contamination }} (expected proportion of outliers)</li>
+                            <li><strong>n_estimators:</strong> 100 (number of base estimators)</li>
+                            <li><strong>max_samples:</strong> "auto" (number of samples to draw for each base estimator)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="col-md-6 mb-4 mb-md-0">
+                <div class="card h-100 animated slide-in-left">
+                    <div class="card-header">
+                        <h5 class="mb-0">One-Class SVM Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>The One-Class SVM algorithm works by finding the boundary that contains the "normal" data points. It:</p>
+                        <ol>
+                            <li>Maps data to a high-dimensional feature space via a kernel function</li>
+                            <li>Finds the maximum margin hyperplane that separates data from the origin</li>
+                            <li>Identifies points beyond this boundary as anomalies</li>
+                            <li>Works well for medium-sized datasets with complex patterns</li>
+                        </ol>
+                        <p><strong>Key parameters used:</strong></p>
+                        <ul>
+                            <li><strong>Nu:</strong> {{ contamination }} (upper bound on fraction of outliers)</li>
+                            <li><strong>Kernel:</strong> RBF (radial basis function)</li>
+                            <li><strong>Gamma:</strong> "scale" (kernel coefficient)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <div class="col-md-6">
+                <div class="card h-100 animated slide-in-right">
+                    <div class="card-header">
+                        <h5 class="mb-0">Next Steps</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-4">
+                            <h6><i class="fas fa-search me-2 text-primary"></i> Investigate Detected Anomalies</h6>
+                            <p>Examine the detected anomalies in detail to understand their potential causes, such as market events, data errors, or genuine outliers.</p>
+                        </div>
+                        <div class="mb-4">
+                            <h6><i class="fas fa-cogs me-2 text-primary"></i> Refine Algorithm Parameters</h6>
+                            <p>Adjust the algorithm parameters to fine-tune the sensitivity of anomaly detection based on your specific data requirements.</p>
+                        </div>
+                        <div>
+                            <h6><i class="fas fa-chart-line me-2 text-primary"></i> Compare Multiple Algorithms</h6>
+                            <p>Run both Isolation Forest and One-Class SVM to compare results and get a more comprehensive view of potential anomalies.</p>
+                        </div>
+                        <div class="mt-4 text-center">
+                            <a href="{{ url_for('upload') }}" class="btn btn-primary me-2">
+                                <i class="fas fa-upload me-2"></i>Upload New Data
+                            </a>
+                            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-tachometer-alt me-2"></i>Return to Dashboard
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
     
+    <!-- Chart Fullscreen Modal -->
+    <div class="modal fade" id="chart-fullscreen-modal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Expanded Chart View</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="fullscreen-chart-container">
+                        <canvas id="fullscreen-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 {% endblock %}
 
 {% block additional_scripts %}
 <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+<script>
+    // PDF Generation
+    document.addEventListener('DOMContentLoaded', function() {
+        const downloadButton = document.getElementById('download-report-btn');
+        
+        if (downloadButton) {
+            downloadButton.addEventListener('click', function() {
+                const { jsPDF } = window.jspdf;
+                const reportContent = document.getElementById('report-content');
+                
+                // Create PDF document
+                const doc = new jsPDF('p', 'mm', 'a4');
+                doc.setFont('helvetica');
+                
+                // Add title
+                doc.setFontSize(22);
+                doc.text('Financial Anomaly Detection Report', 105, 20, { align: 'center' });
+                
+                // Add timestamp
+                doc.setFontSize(10);
+                doc.text('Generated on: ' + new Date().toLocaleString(), 105, 28, { align: 'center' });
+                
+                // Add summary information
+                doc.setFontSize(14);
+                doc.text('Analysis Summary', 20, 40);
+                
+                doc.setFontSize(11);
+                doc.text(`Algorithm: {{ algorithm | title | replace('_', ' ') }}`, 20, 50);
+                doc.text(`Anomalies Detected: {{ anomaly_count }} ({{ (anomaly_count / total_points * 100) | round(2) }}% of data)`, 20, 55);
+                doc.text(`Normal Data Points: {{ total_points - anomaly_count }}`, 20, 60);
+                doc.text(`Total Data Points: {{ total_points }}`, 20, 65);
+                
+                // Convert charts to images and add to PDF
+                const createChartImage = (chartId) => {
+                    return new Promise((resolve) => {
+                        const canvas = document.getElementById(chartId);
+                        if (canvas) {
+                            const imgData = canvas.toDataURL('image/png');
+                            resolve(imgData);
+                        } else {
+                            resolve(null);
+                        }
+                    });
+                };
+                
+                // Use Promise.all to convert all charts to images
+                Promise.all([
+                    createChartImage('result-chart'),
+                    createChartImage('anomaly-distribution-chart'),
+                    createChartImage('histogram-chart'),
+                    createChartImage('overlay-chart')
+                ]).then(chartImages => {
+                    let yPos = 75;
+                    
+                    // Add time series chart
+                    if (chartImages[0]) {
+                        doc.text('Time Series with Anomalies', 20, yPos);
+                        yPos += 5;
+                        doc.addImage(chartImages[0], 'PNG', 20, yPos, 170, 60);
+                        yPos += 65;
+                    }
+                    
+                    // Check if we need a new page
+                    if (yPos > 240) {
+                        doc.addPage();
+                        yPos = 20;
+                    }
+                    
+                    // Add distribution chart
+                    if (chartImages[1]) {
+                        doc.text('Anomaly Distribution', 20, yPos);
+                        yPos += 5;
+                        doc.addImage(chartImages[1], 'PNG', 20, yPos, 80, 60);
+                        yPos += 65;
+                    }
+                    
+                    // Check if we need a new page
+                    if (yPos > 220) {
+                        doc.addPage();
+                        yPos = 20;
+                    }
+                    
+                    // Add histogram and overlay charts
+                    if (chartImages[2] && chartImages[3]) {
+                        doc.text('Value Distribution and Anomaly Overlay', 20, yPos);
+                        yPos += 5;
+                        doc.addImage(chartImages[2], 'PNG', 20, yPos, 80, 60);
+                        doc.addImage(chartImages[3], 'PNG', 110, yPos, 80, 60);
+                        yPos += 65;
+                    }
+                    
+                    // Save the PDF
+                    doc.save('anomaly-detection-report.pdf');
+                });
+            });
+        }
+        
+        // Chart fullscreen functionality
+        const chartFullscreenButtons = document.querySelectorAll('.chart-fullscreen');
+        const fullscreenModal = new bootstrap.Modal(document.getElementById('chart-fullscreen-modal'));
+        let fullscreenChart = null;
+        
+        chartFullscreenButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const sourceChartId = this.getAttribute('data-chart');
+                const sourceCanvas = document.getElementById(sourceChartId);
+                const sourceChartInstance = Chart.getChart(sourceCanvas);
+                const fullscreenCanvas = document.getElementById('fullscreen-chart');
+                
+                // If there's already a chart in the fullscreen view, destroy it
+                if (fullscreenChart) {
+                    fullscreenChart.destroy();
+                }
+                
+                // Create a new chart in the fullscreen modal with the same data
+                fullscreenChart = new Chart(fullscreenCanvas, {
+                    type: sourceChartInstance.config.type,
+                    data: sourceChartInstance.data,
+                    options: {
+                        ...sourceChartInstance.options,
+                        animation: false,
+                        maintainAspectRatio: false
+                    }
+                });
+                
+                // Show the modal
+                fullscreenModal.show();
+            });
+        });
+        
+        // Chart download functionality
+        const chartDownloadButtons = document.querySelectorAll('.chart-download');
+        
+        chartDownloadButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const chartId = this.getAttribute('data-chart');
+                const canvas = document.getElementById(chartId);
+                const link = document.createElement('a');
+                
+                link.download = `${chartId}-${new Date().toISOString().slice(0, 10)}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+        });
+        
+        // Populate results table with data from chart
+        const chartData = JSON.parse(document.getElementById('chart-data').textContent);
+        const tableBody = document.querySelector('#results-table tbody');
+        
+        if (chartData && tableBody) {
+            const labels = chartData.labels;
+            const normalData = chartData.datasets[0].data;
+            const anomalyData = chartData.datasets[1].data;
+            
+            // Calculate average and std deviation for normal points
+            const validNormalData = normalData.filter(val => val !== null);
+            const avg = validNormalData.reduce((sum, val) => sum + val, 0) / validNormalData.length;
+            const stdDev = Math.sqrt(
+                validNormalData.reduce((sum, val) => sum + Math.pow(val - avg, 2), 0) / validNormalData.length
+            );
+            
+            // Create and append table rows
+            for (let i = 0; i < labels.length; i++) {
+                const isAnomaly = anomalyData[i] !== null;
+                const value = isAnomaly ? anomalyData[i] : normalData[i];
+                
+                if (value === null) continue; // Skip null values
+                
+                const deviation = Math.abs(value - avg) / stdDev;
+                
+                const row = document.createElement('tr');
+                row.className = isAnomaly ? 'table-danger' : '';
+                
+                row.innerHTML = `
+                    <td>${labels[i]}</td>
+                    <td>${value.toFixed(2)}</td>
+                    <td>${isAnomaly ? ((deviation).toFixed(2) + 'σ') : '—'}</td>
+                    <td>
+                        ${isAnomaly ? 
+                          '<span class="badge bg-danger">Anomaly</span>' : 
+                          '<span class="badge bg-success">Normal</span>'}
+                    </td>
+                    <td>${(deviation).toFixed(2)}</td>
+                `;
+                
+                tableBody.appendChild(row);
+            }
+        }
+        
+        // Table search functionality
+        const tableSearch = document.getElementById('table-search');
+        if (tableSearch) {
+            tableSearch.addEventListener('keyup', function() {
+                const searchTerm = this.value.toLowerCase();
+                const rows = document.querySelectorAll('#results-table tbody tr');
+                
+                rows.forEach(row => {
+                    const text = row.textContent.toLowerCase();
+                    row.style.display = text.includes(searchTerm) ? '' : 'none';
+                });
+            });
+        }
+        
+        // Create histogram chart
+        const createHistogram = () => {
+            const chartData = JSON.parse(document.getElementById('chart-data').textContent);
+            if (!chartData) return;
+            
+            // Combine normal and anomaly data
+            const normalData = chartData.datasets[0].data.filter(val => val !== null);
+            const anomalyData = chartData.datasets[1].data.filter(val => val !== null);
+            
+            // Calculate histogram bins
+            const allValues = [...normalData, ...anomalyData];
+            const min = Math.min(...allValues);
+            const max = Math.max(...allValues);
+            const binCount = 15;
+            const binWidth = (max - min) / binCount;
+            
+            // Create bin ranges
+            const bins = Array.from({length: binCount}, (_, i) => {
+                return {
+                    min: min + i * binWidth,
+                    max: min + (i + 1) * binWidth,
+                    normalCount: 0,
+                    anomalyCount: 0
+                };
+            });
+            
+            // Count values in each bin
+            normalData.forEach(val => {
+                const binIndex = Math.min(Math.floor((val - min) / binWidth), binCount - 1);
+                if (binIndex >= 0) bins[binIndex].normalCount++;
+            });
+            
+            anomalyData.forEach(val => {
+                const binIndex = Math.min(Math.floor((val - min) / binWidth), binCount - 1);
+                if (binIndex >= 0) bins[binIndex].anomalyCount++;
+            });
+            
+            // Prepare data for chart
+            const histogramData = {
+                labels: bins.map(bin => `${bin.min.toFixed(1)}-${bin.max.toFixed(1)}`),
+                datasets: [
+                    {
+                        label: 'Normal Points',
+                        data: bins.map(bin => bin.normalCount),
+                        backgroundColor: 'rgba(75, 192, 192, 0.7)',
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'Anomalies',
+                        data: bins.map(bin => bin.anomalyCount),
+                        backgroundColor: 'rgba(255, 99, 132, 0.7)',
+                        borderColor: 'rgba(255, 99, 132, 1)',
+                        borderWidth: 1
+                    }
+                ]
+            };
+            
+            // Create histogram chart
+            const histogramCanvas = document.getElementById('histogram-chart');
+            if (histogramCanvas) {
+                new Chart(histogramCanvas, {
+                    type: 'bar',
+                    data: histogramData,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Value Range'
+                                }
+                            },
+                            y: {
+                                title: {
+                                    display: true,
+                                    text: 'Frequency'
+                                }
+                            }
+                        },
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Distribution of Values'
+                            }
+                        }
+                    }
+                });
+            }
+        };
+        
+        // Create overlay chart
+        const createOverlayChart = () => {
+            const chartData = JSON.parse(document.getElementById('chart-data').textContent);
+            if (!chartData) return;
+            
+            // Calculate anomaly threshold
+            const normalData = chartData.datasets[0].data.filter(val => val !== null);
+            const avg = normalData.reduce((sum, val) => sum + val, 0) / normalData.length;
+            const stdDev = Math.sqrt(
+                normalData.reduce((sum, val) => sum + Math.pow(val - avg, 2), 0) / normalData.length
+            );
+            
+            // Create threshold line data
+            const thresholdUpper = Array(chartData.labels.length).fill(avg + 2 * stdDev);
+            const thresholdLower = Array(chartData.labels.length).fill(avg - 2 * stdDev);
+            
+            // Combine normal and anomaly data for scatter plot
+            const combinedData = [];
+            const pointColors = [];
+            const pointRadii = [];
+            
+            for (let i = 0; i < chartData.labels.length; i++) {
+                if (chartData.datasets[0].data[i] !== null) {
+                    combinedData.push({
+                        x: i,
+                        y: chartData.datasets[0].data[i]
+                    });
+                    pointColors.push('rgba(75, 192, 192, 0.7)');
+                    pointRadii.push(3);
+                }
+                
+                if (chartData.datasets[1].data[i] !== null) {
+                    combinedData.push({
+                        x: i,
+                        y: chartData.datasets[1].data[i]
+                    });
+                    pointColors.push('rgba(255, 99, 132, 1)');
+                    pointRadii.push(6);
+                }
+            }
+            
+            // Create overlay chart data
+            const overlayData = {
+                labels: chartData.labels,
+                datasets: [
+                    {
+                        type: 'scatter',
+                        label: 'Data Points',
+                        data: combinedData,
+                        backgroundColor: pointColors,
+                        borderColor: pointColors,
+                        borderWidth: 1,
+                        pointRadius: pointRadii,
+                        pointHoverRadius: 8
+                    },
+                    {
+                        type: 'line',
+                        label: 'Upper Threshold (2σ)',
+                        data: thresholdUpper,
+                        borderColor: 'rgba(255, 159, 64, 0.8)',
+                        borderDash: [5, 5],
+                        borderWidth: 2,
+                        fill: false,
+                        pointRadius: 0
+                    },
+                    {
+                        type: 'line',
+                        label: 'Lower Threshold (2σ)',
+                        data: thresholdLower,
+                        borderColor: 'rgba(255, 159, 64, 0.8)',
+                        borderDash: [5, 5],
+                        borderWidth: 2,
+                        fill: false,
+                        pointRadius: 0
+                    },
+                    {
+                        type: 'line',
+                        label: 'Mean',
+                        data: Array(chartData.labels.length).fill(avg),
+                        borderColor: 'rgba(54, 162, 235, 0.8)',
+                        borderWidth: 2,
+                        fill: false,
+                        pointRadius: 0
+                    }
+                ]
+            };
+            
+            // Create overlay chart
+            const overlayCanvas = document.getElementById('overlay-chart');
+            if (overlayCanvas) {
+                new Chart(overlayCanvas, {
+                    type: 'scatter',
+                    data: overlayData,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Index'
+                                }
+                            },
+                            y: {
+                                title: {
+                                    display: true,
+                                    text: 'Value'
+                                }
+                            }
+                        },
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Anomaly Threshold Analysis'
+                            }
+                        }
+                    }
+                });
+            }
+        };
+        
+        // Create additional charts
+        createHistogram();
+        createOverlayChart();
+    });
+</script>
 {% endblock %}

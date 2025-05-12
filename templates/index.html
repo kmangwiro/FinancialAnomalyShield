@@ -2,23 +2,20 @@
 
 {% block content %}
 <!-- Hero Section -->
-<section class="hero-section">
-    <div class="container">
-        <div class="row align-items-center">
-            <div class="col-lg-6 hero-content">
+<section class="hero-section full-height">
+    <div class="container-fluid h-100">
+        <div class="row h-100 align-items-center">
+            <div class="col-lg-6 hero-content px-lg-5">
                 <h1 class="hero-title slide-in-left">Financial Anomaly Detection</h1>
-                <p class="hero-text slide-in-left">Detect unusual patterns in financial time series data using our advanced machine learning algorithms. Powered by Isolation Forest and One-Class SVM for accurate and reliable results.</p>
-                <div class="slide-in-left">
+                <p class="hero-text slide-in-left">Identify unusual patterns in financial time series data using our advanced machine learning algorithms. Powered by Isolation Forest and One-Class SVM for accurate and reliable results.</p>
+                <div class="slide-in-left mt-5">
                     <a href="{{ url_for('dashboard') }}" class="btn btn-warning btn-lg me-3">
-                        <i class="fas fa-tachometer-alt me-2"></i>Skip to Dashboard
-                    </a>
-                    <a href="{{ url_for('upload') }}" class="btn btn-outline-light btn-lg">
-                        <i class="fas fa-upload me-2"></i>Upload Data
+                        <i class="fas fa-tachometer-alt me-2"></i>Go to Dashboard
                     </a>
                 </div>
             </div>
-            <div class="col-lg-6 d-none d-lg-block slide-in-right">
-                <img src="https://pixabay.com/get/g1bc5c34d5cca4c0bbd8c61eb0f0c74a0377211131024f718b9004c51c2843cdb3aa802f10398dc2d6852cae96c6e2a74af80950fcd329b88954a9f4645c1a043_1280.jpg" alt="Financial Data Visualization" class="img-fluid rounded-3 shadow">
+            <div class="col-lg-6 h-100 position-relative d-none d-lg-block overflow-hidden slide-in-right">
+                <div class="animated-finance-bg"></div>
             </div>
         </div>
     </div>
@@ -26,7 +23,7 @@
 
 <!-- Advantages Section -->
 <section class="advantages-section">
-    <div class="container">
+    <div class="container-fluid px-lg-5">
         <h2 class="text-center section-title mb-5">Key Advantages</h2>
         
         <div class="row">
@@ -57,181 +54,313 @@
     </div>
 </section>
 
-<!-- Features Section -->
-<section class="py-5 bg-light">
-    <div class="container">
+<!-- Main Features Section -->
+<section class="features-section py-5">
+    <div class="container-fluid px-lg-5">
+        <h2 class="text-center section-title mb-5">Powerful Features</h2>
+        
+        <div class="row align-items-center mb-5">
+            <div class="col-lg-6 mb-4 mb-lg-0 animated">
+                <div class="features-image-wrapper">
+                    <img src="https://pixabay.com/get/g44be08a6e2c6b0ebe59566ce8471f48eea004771857b3cdcdbd979424d41d6a5c4dc1865eb6c86e40c975e73eb99aa65a623f063255488d9d8691f5397a73560_1280.jpg" alt="Time Series Analysis" class="img-fluid rounded-3 shadow">
+                    <div class="feature-highlight"></div>
+                </div>
+            </div>
+            <div class="col-lg-6 animated px-lg-4">
+                <h3 class="feature-title">Advanced Time Series Analysis</h3>
+                <p>Our platform specializes in analyzing financial time series data, identifying patterns, trends, and anomalies that might otherwise go unnoticed. Whether you're monitoring stock prices, trading volumes, or other financial metrics, our system provides:</p>
+                <ul class="feature-list">
+                    <li><i class="fas fa-check-circle text-success me-2"></i> Statistical modeling of financial time series</li>
+                    <li><i class="fas fa-check-circle text-success me-2"></i> Adaptability to various data frequencies (daily, hourly, etc.)</li>
+                    <li><i class="fas fa-check-circle text-success me-2"></i> Contextual anomaly detection considering market conditions</li>
+                    <li><i class="fas fa-check-circle text-success me-2"></i> Customizable sensitivity parameters for detection</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="row align-items-center mb-5 flex-lg-row-reverse">
+            <div class="col-lg-6 mb-4 mb-lg-0 animated">
+                <div class="features-image-wrapper">
+                    <img src="https://pixabay.com/get/g1bc5c34d5cca4c0bbd8c61eb0f0c74a0377211131024f718b9004c51c2843cdb3aa802f10398dc2d6852cae96c6e2a74af80950fcd329b88954a9f4645c1a043_1280.jpg" alt="Interactive Visualizations" class="img-fluid rounded-3 shadow">
+                    <div class="feature-highlight"></div>
+                </div>
+            </div>
+            <div class="col-lg-6 animated px-lg-4">
+                <h3 class="feature-title">Interactive Visualizations</h3>
+                <p>Our comprehensive visualization tools make it easy to understand complex financial data and detect anomalies at a glance:</p>
+                <ul class="feature-list">
+                    <li><i class="fas fa-check-circle text-success me-2"></i> Interactive time series charts with anomaly highlighting</li>
+                    <li><i class="fas fa-check-circle text-success me-2"></i> Histogram analysis of transaction values</li>
+                    <li><i class="fas fa-check-circle text-success me-2"></i> Anomaly overlay plots for pattern recognition</li>
+                    <li><i class="fas fa-check-circle text-success me-2"></i> Downloadable PDF reports of analysis results</li>
+                </ul>
+            </div>
+        </div>
+        
         <div class="row align-items-center">
             <div class="col-lg-6 mb-4 mb-lg-0 animated">
-                <img src="https://pixabay.com/get/g44be08a6e2c6b0ebe59566ce8471f48eea004771857b3cdcdbd979424d41d6a5c4dc1865eb6c86e40c975e73eb99aa65a623f063255488d9d8691f5397a73560_1280.jpg" alt="Time Series Analysis" class="img-fluid rounded-3 shadow">
+                <div class="features-image-wrapper">
+                    <img src="https://pixabay.com/get/g1c92bbfebc6e0775be3c4f3e81bbe7b18d5da307df7b9f84c1a04b30b89d7aaf0b2f8f1d7bc38fc0b3a301eb6d12a19fce6b7a24c1d5c49d52f5d44f03f7c6e0_1280.jpg" alt="Machine Learning Models" class="img-fluid rounded-3 shadow">
+                    <div class="feature-highlight"></div>
+                </div>
             </div>
-            <div class="col-lg-6 animated">
-                <h2 class="section-title">Powerful Time Series Analysis</h2>
-                <p>Our platform specializes in analyzing financial time series data, identifying patterns, trends, and anomalies that might otherwise go unnoticed. Whether you're monitoring stock prices, trading volumes, or other financial metrics, our system provides:</p>
-                <ul class="list-group list-group-flush mb-4">
-                    <li class="list-group-item bg-transparent"><i class="fas fa-check-circle text-success me-2"></i> Statistical modeling of financial time series</li>
-                    <li class="list-group-item bg-transparent"><i class="fas fa-check-circle text-success me-2"></i> Adaptability to various data frequencies (daily, hourly, etc.)</li>
-                    <li class="list-group-item bg-transparent"><i class="fas fa-check-circle text-success me-2"></i> Contextual anomaly detection considering market conditions</li>
-                    <li class="list-group-item bg-transparent"><i class="fas fa-check-circle text-success me-2"></i> Customizable sensitivity parameters for detection</li>
+            <div class="col-lg-6 animated px-lg-4">
+                <h3 class="feature-title">State-of-the-Art Algorithms</h3>
+                <p>Our platform leverages cutting-edge machine learning algorithms specially optimized for financial anomaly detection:</p>
+                <ul class="feature-list">
+                    <li><i class="fas fa-check-circle text-success me-2"></i> Isolation Forest for efficient outlier detection in large datasets</li>
+                    <li><i class="fas fa-check-circle text-success me-2"></i> One-Class SVM for identifying subtle anomalies in complex patterns</li>
+                    <li><i class="fas fa-check-circle text-success me-2"></i> Advanced preprocessing techniques for financial time series</li>
+                    <li><i class="fas fa-check-circle text-success me-2"></i> Customizable parameters to fine-tune sensitivity and precision</li>
                 </ul>
-                <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
-                    <i class="fas fa-chart-line me-2"></i>Explore Features
-                </a>
             </div>
         </div>
     </div>
 </section>
 
 <!-- How It Works Section -->
-<section class="py-5">
-    <div class="container">
+<section class="workflow-section py-5 bg-light">
+    <div class="container-fluid px-lg-5">
         <h2 class="text-center section-title mb-5">How It Works</h2>
         
-        <div class="row">
-            <div class="col-md-3 text-center mb-4 mb-md-0 animated">
-                <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 80px; height: 80px;">
-                    <i class="fas fa-upload text-white fa-2x"></i>
+        <div class="workflow-timeline">
+            <div class="row">
+                <div class="col-md-3 workflow-step animated">
+                    <div class="workflow-number">1</div>
+                    <div class="workflow-icon">
+                        <i class="fas fa-upload"></i>
+                    </div>
+                    <h4>Upload Data</h4>
+                    <p>Import your financial time series data in various formats (CSV, Excel).</p>
                 </div>
-                <h4>Upload Data</h4>
-                <p class="text-muted">Import your financial time series data in various formats (CSV, Excel).</p>
-            </div>
-            
-            <div class="col-md-3 text-center mb-4 mb-md-0 animated">
-                <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 80px; height: 80px;">
-                    <i class="fas fa-cogs text-white fa-2x"></i>
+                
+                <div class="col-md-3 workflow-step animated">
+                    <div class="workflow-number">2</div>
+                    <div class="workflow-icon">
+                        <i class="fas fa-cogs"></i>
+                    </div>
+                    <h4>Configure Analysis</h4>
+                    <p>Select your preferred algorithm and adjust sensitivity parameters.</p>
                 </div>
-                <h4>Choose Algorithm</h4>
-                <p class="text-muted">Select Isolation Forest or One-Class SVM and adjust parameters as needed.</p>
-            </div>
-            
-            <div class="col-md-3 text-center mb-4 mb-md-0 animated">
-                <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 80px; height: 80px;">
-                    <i class="fas fa-search text-white fa-2x"></i>
+                
+                <div class="col-md-3 workflow-step animated">
+                    <div class="workflow-number">3</div>
+                    <div class="workflow-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <h4>Process & Analyze</h4>
+                    <p>Our system processes your data and identifies anomalous patterns.</p>
                 </div>
-                <h4>Process & Analyze</h4>
-                <p class="text-muted">Our system processes your data and identifies anomalous patterns.</p>
-            </div>
-            
-            <div class="col-md-3 text-center animated">
-                <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 80px; height: 80px;">
-                    <i class="fas fa-chart-bar text-white fa-2x"></i>
+                
+                <div class="col-md-3 workflow-step animated">
+                    <div class="workflow-number">4</div>
+                    <div class="workflow-icon">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <h4>View & Export</h4>
+                    <p>Explore interactive visualizations and download comprehensive reports.</p>
                 </div>
-                <h4>View Results</h4>
-                <p class="text-muted">Examine interactive visualizations of detected anomalies and insights.</p>
             </div>
         </div>
         
         <div class="text-center mt-5 animated">
-            <a href="{{ url_for('upload') }}" class="btn btn-primary btn-lg">
-                <i class="fas fa-rocket me-2"></i>Get Started
+            <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg">
+                <i class="fas fa-chart-line me-2"></i>Explore Dashboard
             </a>
         </div>
     </div>
 </section>
 
-<!-- Testimonial Section -->
-<section class="py-5 bg-light">
-    <div class="container">
-        <h2 class="text-center section-title mb-5">What Financial Analysts Say</h2>
-        
-        <div class="row">
-            <div class="col-md-4 mb-4 mb-md-0">
-                <div class="card h-100 animated">
-                    <div class="card-body">
-                        <div class="d-flex mb-3">
-                            <div class="text-warning">
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                            </div>
-                        </div>
-                        <p class="card-text">"FinDetect has transformed how we monitor market anomalies. The isolation forest algorithm is particularly effective at identifying rare events in our trading data."</p>
-                    </div>
-                    <div class="card-footer bg-transparent border-0">
-                        <div class="d-flex align-items-center">
-                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
-                                <span class="fw-bold">JD</span>
-                            </div>
-                            <div>
-                                <h6 class="mb-0">John Doe</h6>
-                                <small class="text-muted">Senior Financial Analyst</small>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-md-4 mb-4 mb-md-0">
-                <div class="card h-100 animated">
-                    <div class="card-body">
-                        <div class="d-flex mb-3">
-                            <div class="text-warning">
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                            </div>
-                        </div>
-                        <p class="card-text">"The visualization capabilities are outstanding. Being able to clearly see anomalies in our stock price data has helped us make critical decisions during volatile market periods."</p>
-                    </div>
-                    <div class="card-footer bg-transparent border-0">
-                        <div class="d-flex align-items-center">
-                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
-                                <span class="fw-bold">JS</span>
-                            </div>
-                            <div>
-                                <h6 class="mb-0">Jane Smith</h6>
-                                <small class="text-muted">Quantitative Analyst</small>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-md-4">
-                <div class="card h-100 animated">
-                    <div class="card-body">
-                        <div class="d-flex mb-3">
-                            <div class="text-warning">
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star-half-alt"></i>
-                            </div>
-                        </div>
-                        <p class="card-text">"One-Class SVM detection has been instrumental in our fraud detection efforts. The interface is intuitive and the results are consistently reliable."</p>
-                    </div>
-                    <div class="card-footer bg-transparent border-0">
-                        <div class="d-flex align-items-center">
-                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
-                                <span class="fw-bold">RM</span>
-                            </div>
-                            <div>
-                                <h6 class="mb-0">Robert Miller</h6>
-                                <small class="text-muted">Risk Management Officer</small>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+<!-- CTA Section -->
+<section class="cta-section py-5">
+    <div class="container-fluid px-lg-5 text-center">
+        <div class="cta-content">
+            <h2 class="mb-4">Ready to detect financial anomalies?</h2>
+            <p class="lead mb-4">Start analyzing your financial time series data with our powerful platform.</p>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-warning btn-lg">
+                <i class="fas fa-tachometer-alt me-2"></i>Go to Dashboard
+            </a>
         </div>
     </div>
 </section>
+{% endblock %}
 
-<!-- CTA Section -->
-<section class="py-5 bg-primary text-white">
-    <div class="container text-center">
-        <h2 class="mb-4">Ready to detect financial anomalies?</h2>
-        <p class="lead mb-4">Start analyzing your financial time series data today.</p>
-        <a href="{{ url_for('dashboard') }}" class="btn btn-warning btn-lg me-3">
-            <i class="fas fa-tachometer-alt me-2"></i>Go to Dashboard
-        </a>
-        <a href="{{ url_for('upload') }}" class="btn btn-outline-light btn-lg">
-            <i class="fas fa-upload me-2"></i>Upload Your Data
-        </a>
-    </div>
-</section>
+{% block additional_head %}
+<style>
+    /* Additional styles for the home page */
+    .full-height {
+        min-height: 85vh;
+    }
+    
+    .hero-content {
+        padding: 3rem 2rem;
+    }
+    
+    .hero-title {
+        font-size: 3.5rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+    }
+    
+    .animated-finance-bg {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        background: url('https://pixabay.com/get/g1bc5c34d5cca4c0bbd8c61eb0f0c74a0377211131024f718b9004c51c2843cdb3aa802f10398dc2d6852cae96c6e2a74af80950fcd329b88954a9f4645c1a043_1280.jpg') no-repeat center center;
+        background-size: cover;
+        animation: zoomEffect 20s infinite alternate;
+    }
+    
+    @keyframes zoomEffect {
+        0% {
+            transform: scale(1);
+        }
+        100% {
+            transform: scale(1.1);
+        }
+    }
+    
+    .features-image-wrapper {
+        position: relative;
+        overflow: hidden;
+        border-radius: 0.5rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+    
+    .feature-highlight {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(45deg, rgba(26, 60, 110, 0.3), rgba(66, 135, 245, 0));
+        pointer-events: none;
+    }
+    
+    .feature-title {
+        color: var(--primary-color);
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        position: relative;
+    }
+    
+    .feature-title::after {
+        content: '';
+        display: block;
+        width: 50px;
+        height: 3px;
+        background-color: var(--secondary-color);
+        margin-top: 8px;
+    }
+    
+    .feature-list {
+        list-style: none;
+        padding-left: 0;
+        margin-top: 1.5rem;
+    }
+    
+    .feature-list li {
+        padding: 0.5rem 0;
+        font-size: 1.1rem;
+    }
+    
+    .workflow-section {
+        background-color: #f8f9fa;
+    }
+    
+    .workflow-timeline {
+        position: relative;
+        padding: 2rem 0;
+    }
+    
+    .workflow-timeline::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background-color: rgba(26, 60, 110, 0.2);
+        z-index: 1;
+    }
+    
+    .workflow-step {
+        text-align: center;
+        padding: 1.5rem;
+        position: relative;
+        z-index: 2;
+    }
+    
+    .workflow-number {
+        display: inline-block;
+        width: 36px;
+        height: 36px;
+        line-height: 36px;
+        border-radius: 50%;
+        background-color: var(--primary-color);
+        color: white;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        position: relative;
+    }
+    
+    .workflow-icon {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 1.5rem;
+        background-color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .workflow-icon i {
+        font-size: 2rem;
+        color: var(--primary-color);
+    }
+    
+    .cta-section {
+        background: linear-gradient(135deg, var(--primary-color) 0%, #0f2649 100%);
+        color: white;
+        position: relative;
+    }
+    
+    .cta-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: url('https://pixabay.com/get/ga1fb1bb974e2d1f055bae8e9b0ce6b27291883f72f6b53d7ee49eda25c05ca5fcb302a6d3afe202e5ba1e0372bbf06fcf5eda8f9e4e714ee6efc52638617bdc7_1280.jpg');
+        background-size: cover;
+        background-position: center;
+        opacity: 0.1;
+        z-index: 0;
+    }
+    
+    .cta-content {
+        position: relative;
+        z-index: 1;
+        padding: 3rem 0;
+    }
+    
+    @media (max-width: 992px) {
+        .hero-title {
+            font-size: 2.5rem;
+        }
+        
+        .workflow-timeline::before {
+            display: none;
+        }
+        
+        .workflow-step {
+            margin-bottom: 2rem;
+        }
+    }
+</style>
 {% endblock %}

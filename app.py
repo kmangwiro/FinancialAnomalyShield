@@ -59,6 +59,7 @@ from utils import (
 @app.route('/')
 def index():
     """Render the welcome page."""
+    # Render the welcome page without upload data functionality
     return render_template('index.html')
 
 
@@ -189,6 +190,13 @@ def sample_data():
         'values': data.values.tolist(),
         'anomalies': anomaly_indices
     })
+
+# Helper function for Jinja templates to get current time
+@app.context_processor
+def utility_processor():
+    def now():
+        return datetime.now()
+    return dict(now=now)
 
 
 if __name__ == '__main__':
