@@ -65,7 +65,7 @@ def detect_anomalies_isolation_forest(df, contamination=0.05):
     
     # Train Isolation Forest
     model = IsolationForest(
-        contamination=contamination,
+        contamination=float(contamination),
         random_state=42,
         n_estimators=100
     )
@@ -281,7 +281,14 @@ def generate_chart_data(result_df, include_forecast=True):
     
     for i, (val, anomaly) in enumerate(zip(values, is_anomaly)):
         # Check if this point is from forecast
-        is_forecast_point = has_forecast and i >= len(result_df) and df.get('is_forecast', pd.Series([False] * len(df)))[i]
+        is_forecast_point = False
+        if has_forecast and i >= len(result_df):
+            try:
+                is_forecast_series = df.get('is_forecast', pd.Series([False] * len(df)))
+                if i < len(is_forecast_series):
+                    is_forecast_point = is_forecast_series[i]
+            except (IndexError, TypeError):
+                is_forecast_point = False
         
         if is_forecast_point:
             # This is a forecast point

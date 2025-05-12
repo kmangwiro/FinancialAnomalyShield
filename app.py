@@ -1,5 +1,6 @@
 import os
 import logging
+import json
 from datetime import datetime
 
 from flask import Flask, render_template, request, redirect, url_for, flash, jsonify
@@ -53,7 +54,9 @@ from utils import (
     process_uploaded_file,
     detect_anomalies_isolation_forest,
     detect_anomalies_one_class_svm,
-    generate_chart_data
+    generate_chart_data,
+    generate_sample_time_series,
+    predict_future_anomalies
 )
 
 
@@ -225,26 +228,19 @@ def about():
 @app.route('/api/sample_data')
 def sample_data():
     """Return sample data for dashboard demo."""
-    # Generate sample time series data with anomalies
-    np.random.seed(42)
-    dates = pd.date_range(start='2022-01-01', periods=100, freq='D')
-    values = np.random.normal(loc=100, scale=10, size=100)
+    # Generate sample financial time series using the utility function
+    df = generate_sample_time_series()
     
-    # Add some anomalies
-    anomaly_indices = [10, 25, 40, 70, 85]
-    for idx in anomaly_indices:
-        values[idx] += np.random.choice([-40, 40])
+    # Use the anomaly detection algorithm on sample data
+    result_df, anomalies, _ = detect_anomalies_isolation_forest(df, contamination=0.05)
     
-    # Create a Series with date index
-    data = pd.Series(values, index=dates)
+    # Generate chart data including forecast
+    chart_data = generate_chart_data(result_df)
     
-    # Return as JSON - convert dates to strings manually
-    date_strings = [d.strftime('%Y-%m-%d') for d in data.index]
-    return jsonify({
-        'dates': date_strings,
-        'values': data.values.tolist(),
-        'anomalies': anomaly_indices
-    })
+    # Parse the JSON string back to a dictionary to return as JSON response
+    chart_data_dict = json.loads(chart_data)
+    
+    return jsonify(chart_data_dict)
 
 @app.route('/history')
 def history():
