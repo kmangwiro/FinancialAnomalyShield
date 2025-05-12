@@ -46,7 +46,8 @@ with app.app_context():
     db.create_all()
 
 
-# Import utility functions
+# Import models and utility functions
+from models import Dataset, AnomalyResult, Anomaly
 from utils import (
     allowed_file,
     process_uploaded_file,
@@ -79,13 +80,14 @@ def upload():
             return redirect(request.url)
         
         file = request.files['file']
+        description = request.form.get('description', '')
         
         # If user does not select file, browser also submits an empty part without filename
         if file.filename == '':
             flash('No selected file', 'danger')
             return redirect(request.url)
         
-        if file and allowed_file(file.filename, app.config["ALLOWED_EXTENSIONS"]):
+        if file and file.filename and allowed_file(file.filename, app.config["ALLOWED_EXTENSIONS"]):
             filename = secure_filename(file.filename)
             filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
             file.save(filepath)
@@ -99,8 +101,18 @@ def upload():
                 processed_path = os.path.join(app.config['UPLOAD_FOLDER'], f"processed_{session_id}.csv")
                 df.to_csv(processed_path, index=False)
                 
+                # Create a dataset record in the database
+                new_dataset = Dataset(
+                    filename=filename,
+                    upload_date=datetime.now(),
+                    processed_path=processed_path,
+                    description=description
+                )
+                db.session.add(new_dataset)
+                db.session.commit()
+                
                 flash('File successfully uploaded and processed', 'success')
-                return redirect(url_for('analyze', file_id=session_id))
+                return redirect(url_for('analyze', file_id=session_id, dataset_id=new_dataset.id))
             
             except Exception as e:
                 flash(f'Error processing file: {str(e)}', 'danger')
@@ -115,11 +127,16 @@ def upload():
 @app.route('/analyze/<file_id>', methods=['GET', 'POST'])
 def analyze(file_id):
     """Analyze uploaded data using selected algorithm."""
+    dataset_id = request.args.get('dataset_id')
     processed_path = os.path.join(app.config['UPLOAD_FOLDER'], f"processed_{file_id}.csv")
     
     if not os.path.exists(processed_path):
         flash('File not found. Please upload again.', 'danger')
         return redirect(url_for('upload'))
+    
+    dataset = None
+    if dataset_id:
+        dataset = Dataset.query.get(dataset_id)
     
     df = pd.read_csv(processed_path)
     
@@ -144,6 +161,46 @@ def analyze(file_id):
             # Generate chart data
             chart_data = generate_chart_data(df_result)
             
+            # Save results to database if dataset exists
+            if dataset:
+                # Create anomaly result record
+                anomaly_result = AnomalyResult(
+                    dataset_id=dataset.id,
+                    algorithm=algorithm,
+                    contamination=contamination,
+                    anomaly_count=len(anomalies),
+                    total_points=len(df),
+                    execution_time=performance['execution_time_sec'],
+                    chart_data=chart_data
+                )
+                db.session.add(anomaly_result)
+                
+                # Save individual anomalies
+                for i, idx in enumerate(anomalies):
+                    try:
+                        timestamp = None
+                        if isinstance(df_result.index, pd.DatetimeIndex):
+                            timestamp = df_result.index[idx]
+                        
+                        # Get the value at the anomaly point
+                        value_col = df_result.select_dtypes(include=['number']).columns[0]
+                        value = df_result.iloc[idx][value_col]
+                        
+                        anomaly_db = Anomaly(
+                            result_id=anomaly_result.id,
+                            timestamp=timestamp,
+                            index_position=idx,
+                            value=value,
+                            anomaly_score=df_result.iloc[idx]['anomaly_score'] if 'anomaly_score' in df_result.columns else 0
+                        )
+                        db.session.add(anomaly_db)
+                    except (IndexError, KeyError) as e:
+                        # Skip this anomaly but continue with others
+                        app.logger.error(f"Error saving anomaly at index {idx}: {str(e)}")
+                        continue
+                
+                db.session.commit()
+            
             return render_template(
                 'results.html',
                 algorithm=algorithm,
@@ -159,7 +216,7 @@ def analyze(file_id):
             return redirect(url_for('upload'))
     
     # For GET request, show the algorithm selection form
-    return render_template('analyze.html', file_id=file_id)
+    return render_template('analyze.html', file_id=file_id, dataset_id=dataset_id)
 
 
 @app.route('/about')
@@ -184,12 +241,61 @@ def sample_data():
     # Create a Series with date index
     data = pd.Series(values, index=dates)
     
-    # Return as JSON
+    # Return as JSON - convert dates to strings manually
+    date_strings = [d.strftime('%Y-%m-%d') for d in data.index]
     return jsonify({
-        'dates': data.index.strftime('%Y-%m-%d').tolist(),
+        'dates': date_strings,
         'values': data.values.tolist(),
         'anomalies': anomaly_indices
     })
+
+@app.route('/history')
+def history():
+    """Show history of analyses performed."""
+    # Get all datasets with their most recent results
+    datasets = Dataset.query.order_by(Dataset.upload_date.desc()).all()
+    
+    # For each dataset, get its most recent analysis result
+    dataset_results = []
+    for dataset in datasets:
+        latest_result = AnomalyResult.query.filter_by(dataset_id=dataset.id).order_by(AnomalyResult.created_at.desc()).first()
+        if latest_result:
+            dataset_results.append({
+                'dataset': dataset,
+                'result': latest_result
+            })
+    
+    return render_template('history.html', dataset_results=dataset_results)
+
+@app.route('/results/<int:result_id>')
+def view_result(result_id):
+    """View a specific analysis result."""
+    result = AnomalyResult.query.get_or_404(result_id)
+    dataset = Dataset.query.get(result.dataset_id)
+    
+    # Get anomalies for this result
+    anomalies = Anomaly.query.filter_by(result_id=result.id).all()
+    
+    # Get the chart data from the stored JSON
+    chart_data = result.chart_data
+    
+    performance = {
+        'execution_time_sec': result.execution_time,
+        'algorithm': result.algorithm
+    }
+    
+    return render_template(
+        'results.html',
+        algorithm=result.algorithm,
+        contamination=result.contamination,
+        anomaly_count=result.anomaly_count,
+        total_points=result.total_points,
+        performance=performance,
+        chart_data=chart_data,
+        result=result,
+        dataset=dataset,
+        anomalies=anomalies
+    )
 
 # Helper function for Jinja templates to get current time
 @app.context_processor
