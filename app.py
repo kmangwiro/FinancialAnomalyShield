@@ -102,12 +102,11 @@ def upload():
                 df.to_csv(processed_path, index=False)
                 
                 # Create a dataset record in the database
-                new_dataset = Dataset(
-                    filename=filename,
-                    upload_date=datetime.now(),
-                    processed_path=processed_path,
-                    description=description
-                )
+                new_dataset = Dataset()
+                new_dataset.filename = filename
+                new_dataset.upload_date = datetime.now()
+                new_dataset.processed_path = processed_path
+                new_dataset.description = description
                 db.session.add(new_dataset)
                 db.session.commit()
                 
@@ -164,15 +163,14 @@ def analyze(file_id):
             # Save results to database if dataset exists
             if dataset:
                 # Create anomaly result record
-                anomaly_result = AnomalyResult(
-                    dataset_id=dataset.id,
-                    algorithm=algorithm,
-                    contamination=contamination,
-                    anomaly_count=len(anomalies),
-                    total_points=len(df),
-                    execution_time=performance['execution_time_sec'],
-                    chart_data=chart_data
-                )
+                anomaly_result = AnomalyResult()
+                anomaly_result.dataset_id = dataset.id
+                anomaly_result.algorithm = algorithm
+                anomaly_result.contamination = contamination
+                anomaly_result.anomaly_count = len(anomalies)
+                anomaly_result.total_points = len(df)
+                anomaly_result.execution_time = performance['execution_time_sec']
+                anomaly_result.chart_data = chart_data
                 db.session.add(anomaly_result)
                 
                 # Save individual anomalies
@@ -186,13 +184,12 @@ def analyze(file_id):
                         value_col = df_result.select_dtypes(include=['number']).columns[0]
                         value = df_result.iloc[idx][value_col]
                         
-                        anomaly_db = Anomaly(
-                            result_id=anomaly_result.id,
-                            timestamp=timestamp,
-                            index_position=idx,
-                            value=value,
-                            anomaly_score=df_result.iloc[idx]['anomaly_score'] if 'anomaly_score' in df_result.columns else 0
-                        )
+                        anomaly_db = Anomaly()
+                        anomaly_db.result_id = anomaly_result.id
+                        anomaly_db.timestamp = timestamp
+                        anomaly_db.index_position = idx
+                        anomaly_db.value = value
+                        anomaly_db.anomaly_score = df_result.iloc[idx]['anomaly_score'] if 'anomaly_score' in df_result.columns else 0
                         db.session.add(anomaly_db)
                     except (IndexError, KeyError) as e:
                         # Skip this anomaly but continue with others
